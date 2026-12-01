@@ -1,0 +1,72 @@
+name: Quality checks
+
+on:
+    push:
+        branches:
+            - main
+            - '[0-9]+.[0-9]+'
+    pull_request: ~
+
+permissions:
+    contents: read
+
+jobs:
+    checks:
+        name: Code style & Linter
+        runs-on: ubuntu-24.04
+        timeout-minutes: 15
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: '24'
+                  cache: npm
+            - run: npm ci
+            - run: npm run cs:check
+
+    tests:
+        name: Unit tests
+        runs-on: ubuntu-24.04
+        timeout-minutes: 15
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: '24'
+                  cache: npm
+            - run: npm ci
+            - run: npm test
+
+    build:
+        name: Build
+        runs-on: ubuntu-24.04
+        timeout-minutes: 15
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: '24'
+                  cache: npm
+            - run: npm ci
+            - run: npm run build
+
+    generated-client:
+        name: Generated client
+        runs-on: ubuntu-24.04
+        timeout-minutes: 15
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: '24'
+                  cache: npm
+            - run: npm ci
+            - name: Regenerate client from the checked-in specification
+              run: npm run generate
+            - name: Verify generated files are up to date
+              run: |
+                  if [ -n "$(git status --porcelain --untracked-files=all -- lib/client)" ]; then
+                      echo "::error::Generated client is out of date. Run npm run generate."
+                      git status --short -- lib/client
+                      exit 1
+                  fi
