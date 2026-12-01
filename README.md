@@ -25,15 +25,15 @@ in browsers and in Node.js 20 or later.
 
 ## Getting started
 
-Each API operation is a standalone function named after its operation ID, for example `agentsListAgents` or
-`conversationsCreateConversation`. Request and response types are exported as well, for example `AgentsListAgentsResponse`.
+Each API operation is a standalone function named after its operation ID without the group prefix, for example `listAgents` or
+`createConversation`. Request and response types retain the group prefix, for example `AgentsListAgentsResponse`.
 
 ```ts
-import { agentsListAgents, client, loginLogin } from '@ibexa/agent-platform-api';
+import { client, listAgents, login } from '@ibexa/agent-platform-api';
 
 client.setConfig({ baseUrl: 'https://api.ibexa.ai' });
 
-const { data: tokens } = await loginLogin({
+const { data: tokens } = await login({
     body: { username: 'user@example.com', password: 'secret' },
     throwOnError: true,
 });
@@ -41,7 +41,7 @@ const { data: tokens } = await loginLogin({
 // The token is sent as `Authorization: Bearer <token>` to endpoints that require authentication.
 client.setConfig({ auth: () => tokens.access_token });
 
-const { data: agents } = await agentsListAgents({ throwOnError: true });
+const { data: agents } = await listAgents({ throwOnError: true });
 for (const agent of agents.agents) {
     console.log(agent.id, agent.name);
 }
@@ -60,23 +60,23 @@ The functions use the shared `client` instance by default. To talk to several de
 create dedicated instances and pass them to each call:
 
 ```ts
-import { createClient, usersReadUserMe } from '@ibexa/agent-platform-api';
+import { createClient, readUserMe } from '@ibexa/agent-platform-api';
 
 const tenantClient = createClient({ baseUrl: 'https://api.ibexa.ai', auth: () => getAccessToken() });
 
-const { data: me } = await usersReadUserMe({ client: tenantClient });
+const { data: me } = await readUserMe({ client: tenantClient });
 ```
 
 ### Streaming
 
-Streaming endpoints, such as `messagesSendMessageStream`, `messagesAttachMessageStream` and
-`executionsAttachExecutionStream`, return server-sent events as an async iterable.
+Streaming endpoints, such as `sendMessageStream`, `attachMessageStream` and
+`attachExecutionStream`, return server-sent events as an async iterable.
 Each event yields its decoded JSON payload:
 
 ```ts
-import { executionsAttachExecutionStream } from '@ibexa/agent-platform-api';
+import { attachExecutionStream } from '@ibexa/agent-platform-api';
 
-const { stream } = await executionsAttachExecutionStream({ path: { execution_id: 42 } });
+const { stream } = await attachExecutionStream({ path: { execution_id: 42 } });
 for await (const event of stream) {
     console.log(event);
 }

@@ -17,5 +17,14 @@ export default defineConfig({
             },
         },
     },
-    plugins: ['@hey-api/client-fetch', '@hey-api/typescript', '@hey-api/sdk'],
+    plugins: [
+        '@hey-api/client-fetch',
+        '@hey-api/typescript',
+        {
+            name: '@hey-api/sdk',
+            operations: {
+                methodName: (name) => name.replace(/^.*-/, ''),
+            },
+        },
+    ],
 });

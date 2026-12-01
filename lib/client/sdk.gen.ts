@@ -351,7 +351,7 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
  * Note: This response shape differs from a standard OAuth2 token response by including
  * the `refresh_token` field alongside the `access_token`.
  */
-export const loginLogin = <ThrowOnError extends boolean = false>(
+export const login = <ThrowOnError extends boolean = false>(
     options: Options<LoginLoginData, ThrowOnError>,
 ): RequestResult<LoginLoginResponses, LoginLoginErrors, ThrowOnError> =>
     (options.client ?? client).post<LoginLoginResponses, LoginLoginErrors, ThrowOnError>({
@@ -379,7 +379,7 @@ export const loginLogin = <ThrowOnError extends boolean = false>(
  * **Reuse Detection**: If a previously used refresh token is submitted, all refresh
  * tokens for the user are revoked as a security measure.
  */
-export const loginRefreshToken = <ThrowOnError extends boolean = false>(
+export const refreshToken = <ThrowOnError extends boolean = false>(
     options: Options<LoginRefreshTokenData, ThrowOnError>,
 ): RequestResult<LoginRefreshTokenResponses, LoginRefreshTokenErrors, ThrowOnError> =>
     (options.client ?? client).post<LoginRefreshTokenResponses, LoginRefreshTokenErrors, ThrowOnError>({
@@ -403,7 +403,7 @@ export const loginRefreshToken = <ThrowOnError extends boolean = false>(
  *
  * Clients should also discard the access token locally after calling this endpoint.
  */
-export const loginLogout = <ThrowOnError extends boolean = false>(
+export const logout = <ThrowOnError extends boolean = false>(
     options: Options<LoginLogoutData, ThrowOnError>,
 ): RequestResult<LoginLogoutResponses, LoginLogoutErrors, ThrowOnError> =>
     (options.client ?? client).post<LoginLogoutResponses, LoginLogoutErrors, ThrowOnError>({
@@ -425,7 +425,7 @@ export const loginLogout = <ThrowOnError extends boolean = false>(
  * tokens for the user are invalidated. Clients should also discard any locally
  * stored access tokens.
  */
-export const loginLogoutAll = <ThrowOnError extends boolean = false>(
+export const logoutAll = <ThrowOnError extends boolean = false>(
     options?: Options<LoginLogoutAllData, ThrowOnError>,
 ): RequestResult<LoginLogoutAllResponses, LoginLogoutAllErrors, ThrowOnError> =>
     (options?.client ?? client).post<LoginLogoutAllResponses, LoginLogoutAllErrors, ThrowOnError>({
@@ -439,7 +439,7 @@ export const loginLogoutAll = <ThrowOnError extends boolean = false>(
  *
  * Get current user.
  */
-export const usersReadUserMe = <ThrowOnError extends boolean = false>(
+export const readUserMe = <ThrowOnError extends boolean = false>(
     options?: Options<UsersReadUserMeData, ThrowOnError>,
 ): RequestResult<UsersReadUserMeResponses, UsersReadUserMeErrors, ThrowOnError> =>
     (options?.client ?? client).get<UsersReadUserMeResponses, UsersReadUserMeErrors, ThrowOnError>({
@@ -456,7 +456,7 @@ export const usersReadUserMe = <ThrowOnError extends boolean = false>(
  * "clear" state, so omitting it leaves the stored value untouched too;
  * sending it as `null` is rejected as invalid.
  */
-export const usersUpdateUserMe = <ThrowOnError extends boolean = false>(
+export const updateUserMe = <ThrowOnError extends boolean = false>(
     options: Options<UsersUpdateUserMeData, ThrowOnError>,
 ): RequestResult<UsersUpdateUserMeResponses, UsersUpdateUserMeErrors, ThrowOnError> =>
     (options.client ?? client).patch<UsersUpdateUserMeResponses, UsersUpdateUserMeErrors, ThrowOnError>({
@@ -474,7 +474,7 @@ export const usersUpdateUserMe = <ThrowOnError extends boolean = false>(
  *
  * Update own password.
  */
-export const usersUpdatePasswordMe = <ThrowOnError extends boolean = false>(
+export const updatePasswordMe = <ThrowOnError extends boolean = false>(
     options: Options<UsersUpdatePasswordMeData, ThrowOnError>,
 ): RequestResult<UsersUpdatePasswordMeResponses, UsersUpdatePasswordMeErrors, ThrowOnError> =>
     (options.client ?? client).patch<UsersUpdatePasswordMeResponses, UsersUpdatePasswordMeErrors, ThrowOnError>({
@@ -492,7 +492,7 @@ export const usersUpdatePasswordMe = <ThrowOnError extends boolean = false>(
  *
  * Remove the current user's avatar (idempotent).
  */
-export const usersDeleteAvatarMe = <ThrowOnError extends boolean = false>(
+export const deleteAvatarMe = <ThrowOnError extends boolean = false>(
     options?: Options<UsersDeleteAvatarMeData, ThrowOnError>,
 ): RequestResult<UsersDeleteAvatarMeResponses, UsersDeleteAvatarMeErrors, ThrowOnError> =>
     (options?.client ?? client).delete<UsersDeleteAvatarMeResponses, UsersDeleteAvatarMeErrors, ThrowOnError>({
@@ -506,7 +506,7 @@ export const usersDeleteAvatarMe = <ThrowOnError extends boolean = false>(
  *
  * Upload or replace the current user's avatar (square, >=256px, <=2MB).
  */
-export const usersUploadAvatarMe = <ThrowOnError extends boolean = false>(
+export const uploadAvatarMe = <ThrowOnError extends boolean = false>(
     options: Options<UsersUploadAvatarMeData, ThrowOnError>,
 ): RequestResult<UsersUploadAvatarMeResponses, UsersUploadAvatarMeErrors, ThrowOnError> =>
     (options.client ?? client).put<UsersUploadAvatarMeResponses, UsersUploadAvatarMeErrors, ThrowOnError>({
@@ -525,7 +525,7 @@ export const usersUploadAvatarMe = <ThrowOnError extends boolean = false>(
  *
  * Public endpoint a 3rd-party system calls with all of a remote trigger source's events, for a type whose vendor delivers to one URL per connection. `token` is the source's inbound token (its `inbound_url`), not a trigger's. The request is verified with the source's secrets and handled for every active trigger of the source whose definition is the delivered event. No authentication header is required.
  */
-export const webhooksReceiveRemoteSourceWebhook = <ThrowOnError extends boolean = false>(
+export const receiveRemoteSourceWebhook = <ThrowOnError extends boolean = false>(
     options: Options<WebhooksReceiveRemoteSourceWebhookData, ThrowOnError>,
 ): RequestResult<WebhooksReceiveRemoteSourceWebhookResponses, WebhooksReceiveRemoteSourceWebhookErrors, ThrowOnError> =>
     (options.client ?? client).post<WebhooksReceiveRemoteSourceWebhookResponses, WebhooksReceiveRemoteSourceWebhookErrors, ThrowOnError>({
@@ -538,7 +538,7 @@ export const webhooksReceiveRemoteSourceWebhook = <ThrowOnError extends boolean 
  *
  * Public endpoint for receiving inbound webhook requests. No authentication required.
  */
-export const webhooksReceiveWebhook = <ThrowOnError extends boolean = false>(
+export const receiveWebhook = <ThrowOnError extends boolean = false>(
     options: Options<WebhooksReceiveWebhookData, ThrowOnError>,
 ): RequestResult<WebhooksReceiveWebhookResponses, WebhooksReceiveWebhookErrors, ThrowOnError> =>
     (options.client ?? client).post<WebhooksReceiveWebhookResponses, WebhooksReceiveWebhookErrors, ThrowOnError>({
@@ -560,7 +560,7 @@ export const webhooksReceiveWebhook = <ThrowOnError extends boolean = false>(
  * Optionally filter by name using the ``search`` query parameter and by
  * status (enabled/disabled) using the ``status`` query parameter.
  */
-export const agentsListAgents = <ThrowOnError extends boolean = false>(
+export const listAgents = <ThrowOnError extends boolean = false>(
     options?: Options<AgentsListAgentsData, ThrowOnError>,
 ): RequestResult<AgentsListAgentsResponses, AgentsListAgentsErrors, ThrowOnError> =>
     (options?.client ?? client).get<AgentsListAgentsResponses, AgentsListAgentsErrors, ThrowOnError>({
@@ -576,7 +576,7 @@ export const agentsListAgents = <ThrowOnError extends boolean = false>(
  *
  * Users can only create agents within their organisation.
  */
-export const agentsCreateAgent = <ThrowOnError extends boolean = false>(
+export const createAgent = <ThrowOnError extends boolean = false>(
     options: Options<AgentsCreateAgentData, ThrowOnError>,
 ): RequestResult<AgentsCreateAgentResponses, AgentsCreateAgentErrors, ThrowOnError> =>
     (options.client ?? client).post<AgentsCreateAgentResponses, AgentsCreateAgentErrors, ThrowOnError>({
@@ -597,7 +597,7 @@ export const agentsCreateAgent = <ThrowOnError extends boolean = false>(
  * Each entry's `identifier` is the exact value accepted by
  * `context_window_strategy` on agent create/update payloads.
  */
-export const agentsListContextWindowStrategies = <ThrowOnError extends boolean = false>(
+export const listContextWindowStrategies = <ThrowOnError extends boolean = false>(
     options?: Options<AgentsListContextWindowStrategiesData, ThrowOnError>,
 ): RequestResult<AgentsListContextWindowStrategiesResponses, AgentsListContextWindowStrategiesErrors, ThrowOnError> =>
     (options?.client ?? client).get<AgentsListContextWindowStrategiesResponses, AgentsListContextWindowStrategiesErrors, ThrowOnError>({
@@ -619,7 +619,7 @@ export const agentsListContextWindowStrategies = <ThrowOnError extends boolean =
  * The agent's remote triggers unregister their webhooks first; if a 3rd
  * party cannot be reached, the response is 502 and nothing is deleted.
  */
-export const agentsDeleteAgent = <ThrowOnError extends boolean = false>(
+export const deleteAgent = <ThrowOnError extends boolean = false>(
     options: Options<AgentsDeleteAgentData, ThrowOnError>,
 ): RequestResult<AgentsDeleteAgentResponses, AgentsDeleteAgentErrors, ThrowOnError> =>
     (options.client ?? client).delete<AgentsDeleteAgentResponses, AgentsDeleteAgentErrors, ThrowOnError>({
@@ -636,7 +636,7 @@ export const agentsDeleteAgent = <ThrowOnError extends boolean = false>(
  * Users can only access agents within their organisation.
  * Returns complete agent details.
  */
-export const agentsGetAgent = <ThrowOnError extends boolean = false>(
+export const getAgent = <ThrowOnError extends boolean = false>(
     options: Options<AgentsGetAgentData, ThrowOnError>,
 ): RequestResult<AgentsGetAgentResponses, AgentsGetAgentErrors, ThrowOnError> =>
     (options.client ?? client).get<AgentsGetAgentResponses, AgentsGetAgentErrors, ThrowOnError>({
@@ -652,7 +652,7 @@ export const agentsGetAgent = <ThrowOnError extends boolean = false>(
  *
  * Users can only update agents they created within their organisation.
  */
-export const agentsUpdateAgent = <ThrowOnError extends boolean = false>(
+export const updateAgent = <ThrowOnError extends boolean = false>(
     options: Options<AgentsUpdateAgentData, ThrowOnError>,
 ): RequestResult<AgentsUpdateAgentResponses, AgentsUpdateAgentErrors, ThrowOnError> =>
     (options.client ?? client).put<AgentsUpdateAgentResponses, AgentsUpdateAgentErrors, ThrowOnError>({
@@ -673,7 +673,7 @@ export const agentsUpdateAgent = <ThrowOnError extends boolean = false>(
  * Users can only unlink MCP servers from agents they created.
  * This operation is idempotent - unlinking a non-existent link is not an error.
  */
-export const agentsUnlinkMcpServer = <ThrowOnError extends boolean = false>(
+export const unlinkMcpServer = <ThrowOnError extends boolean = false>(
     options: Options<AgentsUnlinkMcpServerData, ThrowOnError>,
 ): RequestResult<AgentsUnlinkMcpServerResponses, AgentsUnlinkMcpServerErrors, ThrowOnError> =>
     (options.client ?? client).delete<AgentsUnlinkMcpServerResponses, AgentsUnlinkMcpServerErrors, ThrowOnError>({
@@ -694,7 +694,7 @@ export const agentsUnlinkMcpServer = <ThrowOnError extends boolean = false>(
  * Users can only link MCP servers to agents they created, and both
  * the agent and MCP server must be in the user's organisation.
  */
-export const agentsLinkMcpServer = <ThrowOnError extends boolean = false>(
+export const linkMcpServer = <ThrowOnError extends boolean = false>(
     options: Options<AgentsLinkMcpServerData, ThrowOnError>,
 ): RequestResult<AgentsLinkMcpServerResponses, AgentsLinkMcpServerErrors, ThrowOnError> =>
     (options.client ?? client).put<AgentsLinkMcpServerResponses, AgentsLinkMcpServerErrors, ThrowOnError>({
@@ -717,7 +717,7 @@ export const agentsLinkMcpServer = <ThrowOnError extends boolean = false>(
  *
  * Users can only access agents within their organisation.
  */
-export const agentsGetMcpServerLinks = <ThrowOnError extends boolean = false>(
+export const getMcpServerLinks = <ThrowOnError extends boolean = false>(
     options: Options<AgentsGetMcpServerLinksData, ThrowOnError>,
 ): RequestResult<AgentsGetMcpServerLinksResponses, AgentsGetMcpServerLinksErrors, ThrowOnError> =>
     (options.client ?? client).get<AgentsGetMcpServerLinksResponses, AgentsGetMcpServerLinksErrors, ThrowOnError>({
@@ -734,7 +734,7 @@ export const agentsGetMcpServerLinks = <ThrowOnError extends boolean = false>(
  * Users can only unlink sub-agents from agents they created.
  * This operation is idempotent - unlinking a non-existent link is not an error.
  */
-export const agentsUnlinkSubAgent = <ThrowOnError extends boolean = false>(
+export const unlinkSubAgent = <ThrowOnError extends boolean = false>(
     options: Options<AgentsUnlinkSubAgentData, ThrowOnError>,
 ): RequestResult<AgentsUnlinkSubAgentResponses, AgentsUnlinkSubAgentErrors, ThrowOnError> =>
     (options.client ?? client).delete<AgentsUnlinkSubAgentResponses, AgentsUnlinkSubAgentErrors, ThrowOnError>({
@@ -753,7 +753,7 @@ export const agentsUnlinkSubAgent = <ThrowOnError extends boolean = false>(
  *
  * Users can only link sub-agents to agents they created.
  */
-export const agentsLinkSubAgent = <ThrowOnError extends boolean = false>(
+export const linkSubAgent = <ThrowOnError extends boolean = false>(
     options: Options<AgentsLinkSubAgentData, ThrowOnError>,
 ): RequestResult<AgentsLinkSubAgentResponses, AgentsLinkSubAgentErrors, ThrowOnError> =>
     (options.client ?? client).put<AgentsLinkSubAgentResponses, AgentsLinkSubAgentErrors, ThrowOnError>({
@@ -771,7 +771,7 @@ export const agentsLinkSubAgent = <ThrowOnError extends boolean = false>(
  *
  * Users can only access agents within their organisation.
  */
-export const agentsGetSubAgentLinks = <ThrowOnError extends boolean = false>(
+export const getSubAgentLinks = <ThrowOnError extends boolean = false>(
     options: Options<AgentsGetSubAgentLinksData, ThrowOnError>,
 ): RequestResult<AgentsGetSubAgentLinksResponses, AgentsGetSubAgentLinksErrors, ThrowOnError> =>
     (options.client ?? client).get<AgentsGetSubAgentLinksResponses, AgentsGetSubAgentLinksErrors, ThrowOnError>({
@@ -797,7 +797,7 @@ export const agentsGetSubAgentLinks = <ThrowOnError extends boolean = false>(
  * sees only their own `items`, and their own `credits` on an agent with an
  * unlimited budget but the whole organisation's `credits` on a limited one.
  */
-export const agentsGetAgentUsage = <ThrowOnError extends boolean = false>(
+export const getAgentUsage = <ThrowOnError extends boolean = false>(
     options: Options<AgentsGetAgentUsageData, ThrowOnError>,
 ): RequestResult<AgentsGetAgentUsageResponses, AgentsGetAgentUsageErrors, ThrowOnError> =>
     (options.client ?? client).get<AgentsGetAgentUsageResponses, AgentsGetAgentUsageErrors, ThrowOnError>({
@@ -815,7 +815,7 @@ export const agentsGetAgentUsage = <ThrowOnError extends boolean = false>(
  * grouped by the requested time period, metric_type and unit (values in different
  * units are never summed together). Requires platform administration role (admin or owner).
  */
-export const agentsGetAgentImpactMetrics = <ThrowOnError extends boolean = false>(
+export const getAgentImpactMetrics = <ThrowOnError extends boolean = false>(
     options: Options<AgentsGetAgentImpactMetricsData, ThrowOnError>,
 ): RequestResult<AgentsGetAgentImpactMetricsResponses, AgentsGetAgentImpactMetricsErrors, ThrowOnError> =>
     (options.client ?? client).get<AgentsGetAgentImpactMetricsResponses, AgentsGetAgentImpactMetricsErrors, ThrowOnError>({
@@ -842,7 +842,7 @@ export const agentsGetAgentImpactMetrics = <ThrowOnError extends boolean = false
  * the agent; a member sees only the executions they created, so `by_user` holds
  * at most their own row.
  */
-export const agentsGetAgentExecutionDurationSummary = <ThrowOnError extends boolean = false>(
+export const getAgentExecutionDurationSummary = <ThrowOnError extends boolean = false>(
     options: Options<AgentsGetAgentExecutionDurationSummaryData, ThrowOnError>,
 ): RequestResult<AgentsGetAgentExecutionDurationSummaryResponses, AgentsGetAgentExecutionDurationSummaryErrors, ThrowOnError> =>
     (options.client ?? client).get<
@@ -866,7 +866,7 @@ export const agentsGetAgentExecutionDurationSummary = <ThrowOnError extends bool
  * at most one row per date, since credits carry no currency dimension.
  * Requires platform administration role (admin or owner).
  */
-export const agentsGetAgentCostForecast = <ThrowOnError extends boolean = false>(
+export const getAgentCostForecast = <ThrowOnError extends boolean = false>(
     options: Options<AgentsGetAgentCostForecastData, ThrowOnError>,
 ): RequestResult<AgentsGetAgentCostForecastResponses, AgentsGetAgentCostForecastErrors, ThrowOnError> =>
     (options.client ?? client).get<AgentsGetAgentCostForecastResponses, AgentsGetAgentCostForecastErrors, ThrowOnError>({
@@ -886,7 +886,7 @@ export const agentsGetAgentCostForecast = <ThrowOnError extends boolean = false>
  * Accessible by any member of the agent's organisation. Superusers may query
  * agents in any organisation by providing the ``organisation_id`` parameter.
  */
-export const agentsGetAgentStatusDistribution = <ThrowOnError extends boolean = false>(
+export const getAgentStatusDistribution = <ThrowOnError extends boolean = false>(
     options: Options<AgentsGetAgentStatusDistributionData, ThrowOnError>,
 ): RequestResult<AgentsGetAgentStatusDistributionResponses, AgentsGetAgentStatusDistributionErrors, ThrowOnError> =>
     (options.client ?? client).get<AgentsGetAgentStatusDistributionResponses, AgentsGetAgentStatusDistributionErrors, ThrowOnError>({
@@ -909,7 +909,7 @@ export const agentsGetAgentStatusDistribution = <ThrowOnError extends boolean = 
  * predating trigger attribution, or whose trigger was since deleted, carry
  * a null trigger. Accessible by any member of the agent's organisation.
  */
-export const agentsGetAgentExecutionsOverview = <ThrowOnError extends boolean = false>(
+export const getAgentExecutionsOverview = <ThrowOnError extends boolean = false>(
     options: Options<AgentsGetAgentExecutionsOverviewData, ThrowOnError>,
 ): RequestResult<AgentsGetAgentExecutionsOverviewResponses, AgentsGetAgentExecutionsOverviewErrors, ThrowOnError> =>
     (options.client ?? client).get<AgentsGetAgentExecutionsOverviewResponses, AgentsGetAgentExecutionsOverviewErrors, ThrowOnError>({
@@ -933,7 +933,7 @@ export const agentsGetAgentExecutionsOverview = <ThrowOnError extends boolean = 
  * Both ends of `daterange` are required, and the end may not precede the
  * start. Accessible by any member of the agent's organisation.
  */
-export const agentsGetAgentExecutionsComparison = <ThrowOnError extends boolean = false>(
+export const getAgentExecutionsComparison = <ThrowOnError extends boolean = false>(
     options: Options<AgentsGetAgentExecutionsComparisonData, ThrowOnError>,
 ): RequestResult<AgentsGetAgentExecutionsComparisonResponses, AgentsGetAgentExecutionsComparisonErrors, ThrowOnError> =>
     (options.client ?? client).get<AgentsGetAgentExecutionsComparisonResponses, AgentsGetAgentExecutionsComparisonErrors, ThrowOnError>({
@@ -954,7 +954,7 @@ export const agentsGetAgentExecutionsComparison = <ThrowOnError extends boolean 
  *
  * Requires platform administration role (admin or owner).
  */
-export const agentsGetAgentEvaluationSummary = <ThrowOnError extends boolean = false>(
+export const getAgentEvaluationSummary = <ThrowOnError extends boolean = false>(
     options: Options<AgentsGetAgentEvaluationSummaryData, ThrowOnError>,
 ): RequestResult<AgentsGetAgentEvaluationSummaryResponses, AgentsGetAgentEvaluationSummaryErrors, ThrowOnError> =>
     (options.client ?? client).get<AgentsGetAgentEvaluationSummaryResponses, AgentsGetAgentEvaluationSummaryErrors, ThrowOnError>({
@@ -970,7 +970,7 @@ export const agentsGetAgentEvaluationSummary = <ThrowOnError extends boolean = f
  *
  * Requires platform administration role (admin or owner).
  */
-export const agentsGetAgentEvaluationMetricBreakdown = <ThrowOnError extends boolean = false>(
+export const getAgentEvaluationMetricBreakdown = <ThrowOnError extends boolean = false>(
     options: Options<AgentsGetAgentEvaluationMetricBreakdownData, ThrowOnError>,
 ): RequestResult<AgentsGetAgentEvaluationMetricBreakdownResponses, AgentsGetAgentEvaluationMetricBreakdownErrors, ThrowOnError> =>
     (options.client ?? client).get<
@@ -1000,7 +1000,7 @@ export const agentsGetAgentEvaluationMetricBreakdown = <ThrowOnError extends boo
  *
  * Requires platform administration role (admin or owner).
  */
-export const agentsListAgentEvaluationTargets = <ThrowOnError extends boolean = false>(
+export const listAgentEvaluationTargets = <ThrowOnError extends boolean = false>(
     options: Options<AgentsListAgentEvaluationTargetsData, ThrowOnError>,
 ): RequestResult<AgentsListAgentEvaluationTargetsResponses, AgentsListAgentEvaluationTargetsErrors, ThrowOnError> =>
     (options.client ?? client).get<AgentsListAgentEvaluationTargetsResponses, AgentsListAgentEvaluationTargetsErrors, ThrowOnError>({
@@ -1019,7 +1019,7 @@ export const agentsListAgentEvaluationTargets = <ThrowOnError extends boolean = 
  *
  * Requires platform administration role (admin or owner).
  */
-export const agentsGetAgentEvaluationTarget = <ThrowOnError extends boolean = false>(
+export const getAgentEvaluationTarget = <ThrowOnError extends boolean = false>(
     options: Options<AgentsGetAgentEvaluationTargetData, ThrowOnError>,
 ): RequestResult<AgentsGetAgentEvaluationTargetResponses, AgentsGetAgentEvaluationTargetErrors, ThrowOnError> =>
     (options.client ?? client).get<AgentsGetAgentEvaluationTargetResponses, AgentsGetAgentEvaluationTargetErrors, ThrowOnError>({
@@ -1040,7 +1040,7 @@ export const agentsGetAgentEvaluationTarget = <ThrowOnError extends boolean = fa
  *
  * Requires platform administration role (admin or owner).
  */
-export const agentsGetAgentEvaluationMetricProviderCounts = <ThrowOnError extends boolean = false>(
+export const getAgentEvaluationMetricProviderCounts = <ThrowOnError extends boolean = false>(
     options: Options<AgentsGetAgentEvaluationMetricProviderCountsData, ThrowOnError>,
 ): RequestResult<AgentsGetAgentEvaluationMetricProviderCountsResponses, AgentsGetAgentEvaluationMetricProviderCountsErrors, ThrowOnError> =>
     (options.client ?? client).get<
@@ -1066,7 +1066,7 @@ export const agentsGetAgentEvaluationMetricProviderCounts = <ThrowOnError extend
  *
  * Requires platform administration role (admin or owner).
  */
-export const agentsGetAgentEvaluationSamplingRate = <ThrowOnError extends boolean = false>(
+export const getAgentEvaluationSamplingRate = <ThrowOnError extends boolean = false>(
     options: Options<AgentsGetAgentEvaluationSamplingRateData, ThrowOnError>,
 ): RequestResult<AgentsGetAgentEvaluationSamplingRateResponses, AgentsGetAgentEvaluationSamplingRateErrors, ThrowOnError> =>
     (options.client ?? client).get<AgentsGetAgentEvaluationSamplingRateResponses, AgentsGetAgentEvaluationSamplingRateErrors, ThrowOnError>(
@@ -1086,7 +1086,7 @@ export const agentsGetAgentEvaluationSamplingRate = <ThrowOnError extends boolea
  * Results are paginated and ordered by most recent first.
  * State/messages are not included in list response for performance.
  */
-export const conversationsListConversations = <ThrowOnError extends boolean = false>(
+export const listConversations = <ThrowOnError extends boolean = false>(
     options?: Options<ConversationsListConversationsData, ThrowOnError>,
 ): RequestResult<ConversationsListConversationsResponses, ConversationsListConversationsErrors, ThrowOnError> =>
     (options?.client ?? client).get<ConversationsListConversationsResponses, ConversationsListConversationsErrors, ThrowOnError>({
@@ -1104,7 +1104,7 @@ export const conversationsListConversations = <ThrowOnError extends boolean = fa
  * No message is sent here — send the first message (optionally with attached
  * files) via ``POST /conversations/{id}/messages``.
  */
-export const conversationsCreateConversation = <ThrowOnError extends boolean = false>(
+export const createConversation = <ThrowOnError extends boolean = false>(
     options: Options<ConversationsCreateConversationData, ThrowOnError>,
 ): RequestResult<ConversationsCreateConversationResponses, ConversationsCreateConversationErrors, ThrowOnError> =>
     (options.client ?? client).post<ConversationsCreateConversationResponses, ConversationsCreateConversationErrors, ThrowOnError>({
@@ -1127,7 +1127,7 @@ export const conversationsCreateConversation = <ThrowOnError extends boolean = f
  * Note: Delete operation is idempotent - returns 204 even if conversation
  * is already deleted or not found.
  */
-export const conversationsDeleteConversation = <ThrowOnError extends boolean = false>(
+export const deleteConversation = <ThrowOnError extends boolean = false>(
     options: Options<ConversationsDeleteConversationData, ThrowOnError>,
 ): RequestResult<ConversationsDeleteConversationResponses, ConversationsDeleteConversationErrors, ThrowOnError> =>
     (options.client ?? client).delete<ConversationsDeleteConversationResponses, ConversationsDeleteConversationErrors, ThrowOnError>({
@@ -1144,7 +1144,7 @@ export const conversationsDeleteConversation = <ThrowOnError extends boolean = f
  * Users can only access conversations they created.
  * Returns complete conversation details including message history.
  */
-export const conversationsGetConversation = <ThrowOnError extends boolean = false>(
+export const getConversation = <ThrowOnError extends boolean = false>(
     options: Options<ConversationsGetConversationData, ThrowOnError>,
 ): RequestResult<ConversationsGetConversationResponses, ConversationsGetConversationErrors, ThrowOnError> =>
     (options.client ?? client).get<ConversationsGetConversationResponses, ConversationsGetConversationErrors, ThrowOnError>({
@@ -1163,7 +1163,7 @@ export const conversationsGetConversation = <ThrowOnError extends boolean = fals
  * cleared. Typically used to refresh ``context`` when the user switches page
  * during an agent conversation.
  */
-export const conversationsUpdateConversation = <ThrowOnError extends boolean = false>(
+export const updateConversation = <ThrowOnError extends boolean = false>(
     options: Options<ConversationsUpdateConversationData, ThrowOnError>,
 ): RequestResult<ConversationsUpdateConversationResponses, ConversationsUpdateConversationErrors, ThrowOnError> =>
     (options.client ?? client).patch<ConversationsUpdateConversationResponses, ConversationsUpdateConversationErrors, ThrowOnError>({
@@ -1196,7 +1196,7 @@ export const conversationsUpdateConversation = <ThrowOnError extends boolean = f
  * sub-agent's conversation. The fork starts with no token usage or feedback
  * of its own.
  */
-export const conversationsForkConversation = <ThrowOnError extends boolean = false>(
+export const forkConversation = <ThrowOnError extends boolean = false>(
     options: Options<ConversationsForkConversationData, ThrowOnError>,
 ): RequestResult<ConversationsForkConversationResponses, ConversationsForkConversationErrors, ThrowOnError> =>
     (options.client ?? client).post<ConversationsForkConversationResponses, ConversationsForkConversationErrors, ThrowOnError>({
@@ -1214,7 +1214,7 @@ export const conversationsForkConversation = <ThrowOnError extends boolean = fal
  *
  * Submit feedback for a conversation.
  */
-export const conversationsSubmitConversationFeedback = <ThrowOnError extends boolean = false>(
+export const submitConversationFeedback = <ThrowOnError extends boolean = false>(
     options: Options<ConversationsSubmitConversationFeedbackData, ThrowOnError>,
 ): RequestResult<ConversationsSubmitConversationFeedbackResponses, ConversationsSubmitConversationFeedbackErrors, ThrowOnError> =>
     (options.client ?? client).patch<
@@ -1239,7 +1239,7 @@ export const conversationsSubmitConversationFeedback = <ThrowOnError extends boo
  * Bookmarked conversations are exempt from the automatic retention purge.
  * Users can only bookmark conversations they created.
  */
-export const conversationsBookmarkConversation = <ThrowOnError extends boolean = false>(
+export const bookmarkConversation = <ThrowOnError extends boolean = false>(
     options: Options<ConversationsBookmarkConversationData, ThrowOnError>,
 ): RequestResult<ConversationsBookmarkConversationResponses, ConversationsBookmarkConversationErrors, ThrowOnError> =>
     (options.client ?? client).patch<ConversationsBookmarkConversationResponses, ConversationsBookmarkConversationErrors, ThrowOnError>({
@@ -1257,7 +1257,7 @@ export const conversationsBookmarkConversation = <ThrowOnError extends boolean =
  *
  * List all files attached to a conversation.
  */
-export const filesListFiles = <ThrowOnError extends boolean = false>(
+export const listFiles = <ThrowOnError extends boolean = false>(
     options: Options<FilesListFilesData, ThrowOnError>,
 ): RequestResult<FilesListFilesResponses, FilesListFilesErrors, ThrowOnError> =>
     (options.client ?? client).get<FilesListFilesResponses, FilesListFilesErrors, ThrowOnError>({
@@ -1271,7 +1271,7 @@ export const filesListFiles = <ThrowOnError extends boolean = false>(
  *
  * Upload a file and attach it to a conversation.
  */
-export const filesUploadFile = <ThrowOnError extends boolean = false>(
+export const uploadFile = <ThrowOnError extends boolean = false>(
     options: Options<FilesUploadFileData, ThrowOnError>,
 ): RequestResult<FilesUploadFileResponses, FilesUploadFileErrors, ThrowOnError> =>
     (options.client ?? client).post<FilesUploadFileResponses, FilesUploadFileErrors, ThrowOnError>({
@@ -1290,7 +1290,7 @@ export const filesUploadFile = <ThrowOnError extends boolean = false>(
  *
  * Delete an uploaded file from a conversation.
  */
-export const filesDeleteFile = <ThrowOnError extends boolean = false>(
+export const deleteFile = <ThrowOnError extends boolean = false>(
     options: Options<FilesDeleteFileData, ThrowOnError>,
 ): RequestResult<FilesDeleteFileResponses, FilesDeleteFileErrors, ThrowOnError> =>
     (options.client ?? client).delete<FilesDeleteFileResponses, FilesDeleteFileErrors, ThrowOnError>({
@@ -1304,7 +1304,7 @@ export const filesDeleteFile = <ThrowOnError extends boolean = false>(
  *
  * Download the raw content of a file attached to a conversation.
  */
-export const filesDownloadFile = <ThrowOnError extends boolean = false>(
+export const downloadFile = <ThrowOnError extends boolean = false>(
     options: Options<FilesDownloadFileData, ThrowOnError>,
 ): RequestResult<FilesDownloadFileResponses, FilesDownloadFileErrors, ThrowOnError> =>
     (options.client ?? client).get<FilesDownloadFileResponses, FilesDownloadFileErrors, ThrowOnError>({
@@ -1321,7 +1321,7 @@ export const filesDownloadFile = <ThrowOnError extends boolean = false>(
  * Tokens are generated by the ``get_file_download_url`` agent tool and are
  * valid for a configurable duration (default 1 hour).
  */
-export const filesDownloadFileByToken = <ThrowOnError extends boolean = false>(
+export const downloadFileByToken = <ThrowOnError extends boolean = false>(
     options: Options<FilesDownloadFileByTokenData, ThrowOnError>,
 ): RequestResult<FilesDownloadFileByTokenResponses, FilesDownloadFileByTokenErrors, ThrowOnError> =>
     (options.client ?? client).get<FilesDownloadFileByTokenResponses, FilesDownloadFileByTokenErrors, ThrowOnError>({
@@ -1340,7 +1340,7 @@ export const filesDownloadFileByToken = <ThrowOnError extends boolean = false>(
  * - Omit cursor to start from the newest message
  * - Use next_cursor to paginate through older messages
  */
-export const messagesListMessages = <ThrowOnError extends boolean = false>(
+export const listMessages = <ThrowOnError extends boolean = false>(
     options: Options<MessagesListMessagesData, ThrowOnError>,
 ): RequestResult<MessagesListMessagesResponses, MessagesListMessagesErrors, ThrowOnError> =>
     (options.client ?? client).get<MessagesListMessagesResponses, MessagesListMessagesErrors, ThrowOnError>({
@@ -1366,7 +1366,7 @@ export const messagesListMessages = <ThrowOnError extends boolean = false>(
  * Requires the organisation to have credits left: a non-positive balance is
  * refused with 402 and the message is not persisted.
  */
-export const messagesSendMessage = <ThrowOnError extends boolean = false>(
+export const sendMessage = <ThrowOnError extends boolean = false>(
     options: Options<MessagesSendMessageData, ThrowOnError>,
 ): RequestResult<MessagesSendMessageResponses, MessagesSendMessageErrors, ThrowOnError> =>
     (options.client ?? client).post<MessagesSendMessageResponses, MessagesSendMessageErrors, ThrowOnError>({
@@ -1417,7 +1417,7 @@ export const messagesSendMessage = <ThrowOnError extends boolean = false>(
  * ``error`` frame with code ``streaming_busy`` and no ``id``, so the cursor is
  * kept: reconnect to resume.
  */
-export const messagesAttachMessageStream = <ThrowOnError extends boolean = false>(
+export const attachMessageStream = <ThrowOnError extends boolean = false>(
     options: Options<MessagesAttachMessageStreamData, ThrowOnError, unknown>,
 ): Promise<ServerSentEventsResult<MessagesAttachMessageStreamResponses>> =>
     (options.client ?? client).sse.get<MessagesAttachMessageStreamResponses, MessagesAttachMessageStreamErrors, ThrowOnError>({
@@ -1475,7 +1475,7 @@ export const messagesAttachMessageStream = <ThrowOnError extends boolean = false
  * passing that id back as ``Last-Event-ID``. Any number of other viewers can
  * watch the same run at once.
  */
-export const messagesSendMessageStream = <ThrowOnError extends boolean = false>(
+export const sendMessageStream = <ThrowOnError extends boolean = false>(
     options: Options<MessagesSendMessageStreamData, ThrowOnError, unknown>,
 ): Promise<ServerSentEventsResult<MessagesSendMessageStreamResponses>> =>
     (options.client ?? client).sse.post<MessagesSendMessageStreamResponses, MessagesSendMessageStreamErrors, ThrowOnError>({
@@ -1529,7 +1529,7 @@ export const messagesSendMessageStream = <ThrowOnError extends boolean = false>(
  * * If no filter is provided, all executions available to the user will be returned (subject to
  * pagination).
  */
-export const executionsListExecutions = <ThrowOnError extends boolean = false>(
+export const listExecutions = <ThrowOnError extends boolean = false>(
     options?: Options<ExecutionsListExecutionsData, ThrowOnError>,
 ): RequestResult<ExecutionsListExecutionsResponses, ExecutionsListExecutionsErrors, ThrowOnError> =>
     (options?.client ?? client).get<ExecutionsListExecutionsResponses, ExecutionsListExecutionsErrors, ThrowOnError>({
@@ -1554,7 +1554,7 @@ export const executionsListExecutions = <ThrowOnError extends boolean = false>(
  * against the agent's own output schema where it declares one, and otherwise
  * against an object carrying the answer under `result`.
  */
-export const executionsCreateExecution = <ThrowOnError extends boolean = false>(
+export const createExecution = <ThrowOnError extends boolean = false>(
     options: Options<ExecutionsCreateExecutionData, ThrowOnError>,
 ): RequestResult<ExecutionsCreateExecutionResponses, ExecutionsCreateExecutionErrors, ThrowOnError> =>
     (options.client ?? client).post<ExecutionsCreateExecutionResponses, ExecutionsCreateExecutionErrors, ThrowOnError>({
@@ -1574,7 +1574,7 @@ export const executionsCreateExecution = <ThrowOnError extends boolean = false>(
  *
  * Users can only access agents within their organisation.
  */
-export const executionsGetExecution = <ThrowOnError extends boolean = false>(
+export const getExecution = <ThrowOnError extends boolean = false>(
     options: Options<ExecutionsGetExecutionData, ThrowOnError>,
 ): RequestResult<ExecutionsGetExecutionResponses, ExecutionsGetExecutionErrors, ThrowOnError> =>
     (options.client ?? client).get<ExecutionsGetExecutionResponses, ExecutionsGetExecutionErrors, ThrowOnError>({
@@ -1602,7 +1602,7 @@ export const executionsGetExecution = <ThrowOnError extends boolean = false>(
  *
  * Users can only access executions within their organisation.
  */
-export const executionsListExecutionSteps = <ThrowOnError extends boolean = false>(
+export const listExecutionSteps = <ThrowOnError extends boolean = false>(
     options: Options<ExecutionsListExecutionStepsData, ThrowOnError>,
 ): RequestResult<ExecutionsListExecutionStepsResponses, ExecutionsListExecutionStepsErrors, ThrowOnError> =>
     (options.client ?? client).get<ExecutionsListExecutionStepsResponses, ExecutionsListExecutionStepsErrors, ThrowOnError>({
@@ -1652,7 +1652,7 @@ export const executionsListExecutionSteps = <ThrowOnError extends boolean = fals
  * frame with code `streaming_busy` and no `id`, so the cursor is kept:
  * reconnect to resume.
  */
-export const executionsAttachExecutionStream = <ThrowOnError extends boolean = false>(
+export const attachExecutionStream = <ThrowOnError extends boolean = false>(
     options: Options<ExecutionsAttachExecutionStreamData, ThrowOnError, unknown>,
 ): Promise<ServerSentEventsResult<ExecutionsAttachExecutionStreamResponses>> =>
     (options.client ?? client).sse.get<ExecutionsAttachExecutionStreamResponses, ExecutionsAttachExecutionStreamErrors, ThrowOnError>({
@@ -1679,7 +1679,7 @@ export const executionsAttachExecutionStream = <ThrowOnError extends boolean = f
  * their own organisation. An execution that already reached `SUCCESS`,
  * `FAILURE` or `CANCELED` is refused with 400.
  */
-export const executionsCancelExecution = <ThrowOnError extends boolean = false>(
+export const cancelExecution = <ThrowOnError extends boolean = false>(
     options: Options<ExecutionsCancelExecutionData, ThrowOnError>,
 ): RequestResult<ExecutionsCancelExecutionResponses, ExecutionsCancelExecutionErrors, ThrowOnError> =>
     (options.client ?? client).post<ExecutionsCancelExecutionResponses, ExecutionsCancelExecutionErrors, ThrowOnError>({
@@ -1701,7 +1701,7 @@ export const executionsCancelExecution = <ThrowOnError extends boolean = false>(
  * even if the trigger has been reconfigured since — retrying asks for the run
  * that was meant to happen, not a differently shaped one.
  */
-export const executionsRetryExecution = <ThrowOnError extends boolean = false>(
+export const retryExecution = <ThrowOnError extends boolean = false>(
     options: Options<ExecutionsRetryExecutionData, ThrowOnError>,
 ): RequestResult<ExecutionsRetryExecutionResponses, ExecutionsRetryExecutionErrors, ThrowOnError> =>
     (options.client ?? client).post<ExecutionsRetryExecutionResponses, ExecutionsRetryExecutionErrors, ThrowOnError>({
@@ -1719,7 +1719,7 @@ export const executionsRetryExecution = <ThrowOnError extends boolean = false>(
  * `definition_id`, `agent_id`, and `is_active`. Filters compose: when
  * multiple are supplied, the result set is the intersection.
  */
-export const triggersListTriggers = <ThrowOnError extends boolean = false>(
+export const listTriggers = <ThrowOnError extends boolean = false>(
     options?: Options<TriggersListTriggersData, ThrowOnError>,
 ): RequestResult<TriggersListTriggersResponses, TriggersListTriggersErrors, ThrowOnError> =>
     (options?.client ?? client).get<TriggersListTriggersResponses, TriggersListTriggersErrors, ThrowOnError>({
@@ -1752,7 +1752,7 @@ export const triggersListTriggers = <ThrowOnError extends boolean = false>(
  * `month=2, day_of_month=31` is accepted and runs on 28/29 February rather
  * than being rejected.
  */
-export const triggersCreateTrigger = <ThrowOnError extends boolean = false>(
+export const createTrigger = <ThrowOnError extends boolean = false>(
     options: Options<TriggersCreateTriggerData, ThrowOnError>,
 ): RequestResult<TriggersCreateTriggerResponses, TriggersCreateTriggerErrors, ThrowOnError> =>
     (options.client ?? client).post<TriggersCreateTriggerResponses, TriggersCreateTriggerErrors, ThrowOnError>({
@@ -1770,7 +1770,7 @@ export const triggersCreateTrigger = <ThrowOnError extends boolean = false>(
  *
  * List all available trigger definitions aggregated from every source.
  */
-export const triggersListTriggerDefinitions = <ThrowOnError extends boolean = false>(
+export const listTriggerDefinitions = <ThrowOnError extends boolean = false>(
     options?: Options<TriggersListTriggerDefinitionsData, ThrowOnError>,
 ): RequestResult<TriggersListTriggerDefinitionsResponses, TriggersListTriggerDefinitionsErrors, ThrowOnError> =>
     (options?.client ?? client).get<TriggersListTriggerDefinitionsResponses, TriggersListTriggerDefinitionsErrors, ThrowOnError>({
@@ -1784,7 +1784,7 @@ export const triggersListTriggerDefinitions = <ThrowOnError extends boolean = fa
  *
  * List all available trigger categories aggregated from every source.
  */
-export const triggersListTriggerCategories = <ThrowOnError extends boolean = false>(
+export const listTriggerCategories = <ThrowOnError extends boolean = false>(
     options?: Options<TriggersListTriggerCategoriesData, ThrowOnError>,
 ): RequestResult<TriggersListTriggerCategoriesResponses, TriggersListTriggerCategoriesErrors, ThrowOnError> =>
     (options?.client ?? client).get<TriggersListTriggerCategoriesResponses, TriggersListTriggerCategoriesErrors, ThrowOnError>({
@@ -1802,7 +1802,7 @@ export const triggersListTriggerCategories = <ThrowOnError extends boolean = fal
  * same reason as `create_trigger`); if the 3rd party cannot be reached, the
  * response is 502 and the trigger stays.
  */
-export const triggersDeleteTrigger = <ThrowOnError extends boolean = false>(
+export const deleteTrigger = <ThrowOnError extends boolean = false>(
     options: Options<TriggersDeleteTriggerData, ThrowOnError>,
 ): RequestResult<TriggersDeleteTriggerResponses, TriggersDeleteTriggerErrors, ThrowOnError> =>
     (options.client ?? client).delete<TriggersDeleteTriggerResponses, TriggersDeleteTriggerErrors, ThrowOnError>({
@@ -1816,7 +1816,7 @@ export const triggersDeleteTrigger = <ThrowOnError extends boolean = false>(
  *
  * Retrieve a trigger by ID within the caller's organisation.
  */
-export const triggersGetTrigger = <ThrowOnError extends boolean = false>(
+export const getTrigger = <ThrowOnError extends boolean = false>(
     options: Options<TriggersGetTriggerData, ThrowOnError>,
 ): RequestResult<TriggersGetTriggerResponses, TriggersGetTriggerErrors, ThrowOnError> =>
     (options.client ?? client).get<TriggersGetTriggerResponses, TriggersGetTriggerErrors, ThrowOnError>({
@@ -1844,7 +1844,7 @@ export const triggersGetTrigger = <ThrowOnError extends boolean = false>(
  * create: a day the target month is too short for runs on that month's last
  * day rather than being rejected.
  */
-export const triggersUpdateTrigger = <ThrowOnError extends boolean = false>(
+export const updateTrigger = <ThrowOnError extends boolean = false>(
     options: Options<TriggersUpdateTriggerData, ThrowOnError>,
 ): RequestResult<TriggersUpdateTriggerResponses, TriggersUpdateTriggerErrors, ThrowOnError> =>
     (options.client ?? client).patch<TriggersUpdateTriggerResponses, TriggersUpdateTriggerErrors, ThrowOnError>({
@@ -1862,7 +1862,7 @@ export const triggersUpdateTrigger = <ThrowOnError extends boolean = false>(
  *
  * Check the webhook a remote trigger registered in the 3rd-party system. Reports only; nothing is changed. Returns 404 for a trigger that is not a remote one.
  */
-export const triggersVerifyRemoteTriggerWebhook = <ThrowOnError extends boolean = false>(
+export const verifyRemoteTriggerWebhook = <ThrowOnError extends boolean = false>(
     options: Options<TriggersVerifyRemoteTriggerWebhookData, ThrowOnError>,
 ): RequestResult<TriggersVerifyRemoteTriggerWebhookResponses, TriggersVerifyRemoteTriggerWebhookErrors, ThrowOnError> =>
     (options.client ?? client).get<TriggersVerifyRemoteTriggerWebhookResponses, TriggersVerifyRemoteTriggerWebhookErrors, ThrowOnError>({
@@ -1886,7 +1886,7 @@ export const triggersVerifyRemoteTriggerWebhook = <ThrowOnError extends boolean 
  * `citation_count` is how often agents have read a document; for a folder it is
  * the sum over its whole subtree.
  */
-export const knowledgeBaseListNodes = <ThrowOnError extends boolean = false>(
+export const listNodes = <ThrowOnError extends boolean = false>(
     options?: Options<KnowledgeBaseListNodesData, ThrowOnError>,
 ): RequestResult<KnowledgeBaseListNodesResponses, KnowledgeBaseListNodesErrors, ThrowOnError> =>
     (options?.client ?? client).get<KnowledgeBaseListNodesResponses, KnowledgeBaseListNodesErrors, ThrowOnError>({
@@ -1906,7 +1906,7 @@ export const knowledgeBaseListNodes = <ThrowOnError extends boolean = false>(
  * `summary` is an optional free-text summary and `metadata` an optional
  * caller-composed JSON object; both may be set on either type.
  */
-export const knowledgeBaseCreateNode = <ThrowOnError extends boolean = false>(
+export const createNode = <ThrowOnError extends boolean = false>(
     options: Options<KnowledgeBaseCreateNodeData, ThrowOnError>,
 ): RequestResult<KnowledgeBaseCreateNodeResponses, KnowledgeBaseCreateNodeErrors, ThrowOnError> =>
     (options.client ?? client).post<KnowledgeBaseCreateNodeResponses, KnowledgeBaseCreateNodeErrors, ThrowOnError>({
@@ -1929,7 +1929,7 @@ export const knowledgeBaseCreateNode = <ThrowOnError extends boolean = false>(
  * organisation, a disambiguating " (n)" is appended. 503 if no usable
  * language model provider is configured for the organisation.
  */
-export const knowledgeBaseSuggestDocumentTitle = <ThrowOnError extends boolean = false>(
+export const suggestDocumentTitle = <ThrowOnError extends boolean = false>(
     options: Options<KnowledgeBaseSuggestDocumentTitleData, ThrowOnError>,
 ): RequestResult<KnowledgeBaseSuggestDocumentTitleResponses, KnowledgeBaseSuggestDocumentTitleErrors, ThrowOnError> =>
     (options.client ?? client).post<KnowledgeBaseSuggestDocumentTitleResponses, KnowledgeBaseSuggestDocumentTitleErrors, ThrowOnError>({
@@ -1959,7 +1959,7 @@ export const knowledgeBaseSuggestDocumentTitle = <ThrowOnError extends boolean =
  * whose fields are flat text, so a JSON object could only travel as an encoded
  * string. Set it with `PATCH /nodes/{node_id}` once the document exists.
  */
-export const knowledgeBaseCreateDocumentFromFile = <ThrowOnError extends boolean = false>(
+export const createDocumentFromFile = <ThrowOnError extends boolean = false>(
     options: Options<KnowledgeBaseCreateDocumentFromFileData, ThrowOnError>,
 ): RequestResult<KnowledgeBaseCreateDocumentFromFileResponses, KnowledgeBaseCreateDocumentFromFileErrors, ThrowOnError> =>
     (options.client ?? client).post<KnowledgeBaseCreateDocumentFromFileResponses, KnowledgeBaseCreateDocumentFromFileErrors, ThrowOnError>({
@@ -1978,7 +1978,7 @@ export const knowledgeBaseCreateDocumentFromFile = <ThrowOnError extends boolean
  *
  * Soft delete a node by its ID and its whole subtree.
  */
-export const knowledgeBaseDeleteNode = <ThrowOnError extends boolean = false>(
+export const deleteNode = <ThrowOnError extends boolean = false>(
     options: Options<KnowledgeBaseDeleteNodeData, ThrowOnError>,
 ): RequestResult<KnowledgeBaseDeleteNodeResponses, KnowledgeBaseDeleteNodeErrors, ThrowOnError> =>
     (options.client ?? client).delete<KnowledgeBaseDeleteNodeResponses, KnowledgeBaseDeleteNodeErrors, ThrowOnError>({
@@ -1994,7 +1994,7 @@ export const knowledgeBaseDeleteNode = <ThrowOnError extends boolean = false>(
  *
  * 404 if the node does not exist in the caller's organisation.
  */
-export const knowledgeBaseGetNode = <ThrowOnError extends boolean = false>(
+export const getNode = <ThrowOnError extends boolean = false>(
     options: Options<KnowledgeBaseGetNodeData, ThrowOnError>,
 ): RequestResult<KnowledgeBaseGetNodeResponses, KnowledgeBaseGetNodeErrors, ThrowOnError> =>
     (options.client ?? client).get<KnowledgeBaseGetNodeResponses, KnowledgeBaseGetNodeErrors, ThrowOnError>({
@@ -2015,7 +2015,7 @@ export const knowledgeBaseGetNode = <ThrowOnError extends boolean = false>(
  * the stored object wholesale rather than merging into it. 404 if the node does
  * not exist in the caller's organisation.
  */
-export const knowledgeBaseUpdateNode = <ThrowOnError extends boolean = false>(
+export const updateNode = <ThrowOnError extends boolean = false>(
     options: Options<KnowledgeBaseUpdateNodeData, ThrowOnError>,
 ): RequestResult<KnowledgeBaseUpdateNodeResponses, KnowledgeBaseUpdateNodeErrors, ThrowOnError> =>
     (options.client ?? client).patch<KnowledgeBaseUpdateNodeResponses, KnowledgeBaseUpdateNodeErrors, ThrowOnError>({
@@ -2038,7 +2038,7 @@ export const knowledgeBaseUpdateNode = <ThrowOnError extends boolean = false>(
  * exist; 400 for an invalid destination (not a folder, missing, or a cycle).
  * The node's subtree paths are rewritten server-side.
  */
-export const knowledgeBaseMoveNode = <ThrowOnError extends boolean = false>(
+export const moveNode = <ThrowOnError extends boolean = false>(
     options: Options<KnowledgeBaseMoveNodeData, ThrowOnError>,
 ): RequestResult<KnowledgeBaseMoveNodeResponses, KnowledgeBaseMoveNodeErrors, ThrowOnError> =>
     (options.client ?? client).post<KnowledgeBaseMoveNodeResponses, KnowledgeBaseMoveNodeErrors, ThrowOnError>({
@@ -2059,7 +2059,7 @@ export const knowledgeBaseMoveNode = <ThrowOnError extends boolean = false>(
  * 400 if the node exists but is not a document;
  * 404 if the node does not exist in the caller's organisation.
  */
-export const knowledgeBaseGetDocument = <ThrowOnError extends boolean = false>(
+export const getDocument = <ThrowOnError extends boolean = false>(
     options: Options<KnowledgeBaseGetDocumentData, ThrowOnError>,
 ): RequestResult<KnowledgeBaseGetDocumentResponses, KnowledgeBaseGetDocumentErrors, ThrowOnError> =>
     (options.client ?? client).get<KnowledgeBaseGetDocumentResponses, KnowledgeBaseGetDocumentErrors, ThrowOnError>({
@@ -2077,7 +2077,7 @@ export const knowledgeBaseGetDocument = <ThrowOnError extends boolean = false>(
  * not exist). `source_file_id`, when given, must reference an existing file
  * in the caller's organisation (400 otherwise). Returns the updated document.
  */
-export const knowledgeBaseUpdateDocumentContent = <ThrowOnError extends boolean = false>(
+export const updateDocumentContent = <ThrowOnError extends boolean = false>(
     options: Options<KnowledgeBaseUpdateDocumentContentData, ThrowOnError>,
 ): RequestResult<KnowledgeBaseUpdateDocumentContentResponses, KnowledgeBaseUpdateDocumentContentErrors, ThrowOnError> =>
     (options.client ?? client).put<KnowledgeBaseUpdateDocumentContentResponses, KnowledgeBaseUpdateDocumentContentErrors, ThrowOnError>({
@@ -2113,7 +2113,7 @@ export const knowledgeBaseUpdateDocumentContent = <ThrowOnError extends boolean 
  * is the sum over its whole subtree, and it is unaffected by `search` — a
  * folder reports everything it contains, not just what the filter kept.
  */
-export const knowledgeBaseListNodeTree = <ThrowOnError extends boolean = false>(
+export const listNodeTree = <ThrowOnError extends boolean = false>(
     options?: Options<KnowledgeBaseListNodeTreeData, ThrowOnError>,
 ): RequestResult<KnowledgeBaseListNodeTreeResponses, KnowledgeBaseListNodeTreeErrors, ThrowOnError> =>
     (options?.client ?? client).get<KnowledgeBaseListNodeTreeResponses, KnowledgeBaseListNodeTreeErrors, ThrowOnError>({
@@ -2132,7 +2132,7 @@ export const knowledgeBaseListNodeTree = <ThrowOnError extends boolean = false>(
  * by name (case-insensitive), then id, so repeated calls return the same
  * order. `limit` defaults to 10.
  */
-export const knowledgeBaseListMostCitedDocuments = <ThrowOnError extends boolean = false>(
+export const listMostCitedDocuments = <ThrowOnError extends boolean = false>(
     options?: Options<KnowledgeBaseListMostCitedDocumentsData, ThrowOnError>,
 ): RequestResult<KnowledgeBaseListMostCitedDocumentsResponses, KnowledgeBaseListMostCitedDocumentsErrors, ThrowOnError> =>
     (options?.client ?? client).get<KnowledgeBaseListMostCitedDocumentsResponses, KnowledgeBaseListMostCitedDocumentsErrors, ThrowOnError>({
@@ -2155,7 +2155,7 @@ export const knowledgeBaseListMostCitedDocuments = <ThrowOnError extends boolean
  * series of new occurrences across `date_range`. Accessible by any member
  * of the organisation.
  */
-export const knowledgeBaseGetOverview = <ThrowOnError extends boolean = false>(
+export const getOverview = <ThrowOnError extends boolean = false>(
     options?: Options<KnowledgeBaseGetOverviewData, ThrowOnError>,
 ): RequestResult<KnowledgeBaseGetOverviewResponses, KnowledgeBaseGetOverviewErrors, ThrowOnError> =>
     (options?.client ?? client).get<KnowledgeBaseGetOverviewResponses, KnowledgeBaseGetOverviewErrors, ThrowOnError>({
@@ -2174,7 +2174,7 @@ export const knowledgeBaseGetOverview = <ThrowOnError extends boolean = false>(
  *
  * 404 if the node does not exist in the caller's organisation.
  */
-export const knowledgeBaseListAgentsUsingKnowledgeNode = <ThrowOnError extends boolean = false>(
+export const listAgentsUsingKnowledgeNode = <ThrowOnError extends boolean = false>(
     options: Options<KnowledgeBaseListAgentsUsingKnowledgeNodeData, ThrowOnError>,
 ): RequestResult<KnowledgeBaseListAgentsUsingKnowledgeNodeResponses, KnowledgeBaseListAgentsUsingKnowledgeNodeErrors, ThrowOnError> =>
     (options.client ?? client).get<
@@ -2197,7 +2197,7 @@ export const knowledgeBaseListAgentsUsingKnowledgeNode = <ThrowOnError extends b
  * while the document has only a draft. 400 if the node is not a document;
  * 404 if it does not exist in the caller's organisation.
  */
-export const knowledgeBaseListDocumentVersions = <ThrowOnError extends boolean = false>(
+export const listDocumentVersions = <ThrowOnError extends boolean = false>(
     options: Options<KnowledgeBaseListDocumentVersionsData, ThrowOnError>,
 ): RequestResult<KnowledgeBaseListDocumentVersionsResponses, KnowledgeBaseListDocumentVersionsErrors, ThrowOnError> =>
     (options.client ?? client).get<KnowledgeBaseListDocumentVersionsResponses, KnowledgeBaseListDocumentVersionsErrors, ThrowOnError>({
@@ -2215,7 +2215,7 @@ export const knowledgeBaseListDocumentVersions = <ThrowOnError extends boolean =
  * an editable draft (published/archived versions cannot be discarded); 404 if
  * the node or version does not exist in the caller's organisation.
  */
-export const knowledgeBaseDiscardDocumentDraft = <ThrowOnError extends boolean = false>(
+export const discardDocumentDraft = <ThrowOnError extends boolean = false>(
     options: Options<KnowledgeBaseDiscardDocumentDraftData, ThrowOnError>,
 ): RequestResult<KnowledgeBaseDiscardDocumentDraftResponses, KnowledgeBaseDiscardDocumentDraftErrors, ThrowOnError> =>
     (options.client ?? client).delete<KnowledgeBaseDiscardDocumentDraftResponses, KnowledgeBaseDiscardDocumentDraftErrors, ThrowOnError>({
@@ -2232,7 +2232,7 @@ export const knowledgeBaseDiscardDocumentDraft = <ThrowOnError extends boolean =
  * 400 if the node is not a document; 404 if the node or the version does not
  * exist in the caller's organisation.
  */
-export const knowledgeBaseGetDocumentVersion = <ThrowOnError extends boolean = false>(
+export const getDocumentVersion = <ThrowOnError extends boolean = false>(
     options: Options<KnowledgeBaseGetDocumentVersionData, ThrowOnError>,
 ): RequestResult<KnowledgeBaseGetDocumentVersionResponses, KnowledgeBaseGetDocumentVersionErrors, ThrowOnError> =>
     (options.client ?? client).get<KnowledgeBaseGetDocumentVersionResponses, KnowledgeBaseGetDocumentVersionErrors, ThrowOnError>({
@@ -2253,7 +2253,7 @@ export const knowledgeBaseGetDocumentVersion = <ThrowOnError extends boolean = f
  * to progress. 400 if the version is not an editable draft; 404 if the node or
  * version does not exist in the caller's organisation.
  */
-export const knowledgeBasePublishDocumentVersion = <ThrowOnError extends boolean = false>(
+export const publishDocumentVersion = <ThrowOnError extends boolean = false>(
     options: Options<KnowledgeBasePublishDocumentVersionData, ThrowOnError>,
 ): RequestResult<KnowledgeBasePublishDocumentVersionResponses, KnowledgeBasePublishDocumentVersionErrors, ThrowOnError> =>
     (options.client ?? client).post<KnowledgeBasePublishDocumentVersionResponses, KnowledgeBasePublishDocumentVersionErrors, ThrowOnError>({
@@ -2273,7 +2273,7 @@ export const knowledgeBasePublishDocumentVersion = <ThrowOnError extends boolean
  * is not an archived version; 404 if the node or version does not exist in the
  * caller's organisation.
  */
-export const knowledgeBaseRollbackDocumentVersion = <ThrowOnError extends boolean = false>(
+export const rollbackDocumentVersion = <ThrowOnError extends boolean = false>(
     options: Options<KnowledgeBaseRollbackDocumentVersionData, ThrowOnError>,
 ): RequestResult<KnowledgeBaseRollbackDocumentVersionResponses, KnowledgeBaseRollbackDocumentVersionErrors, ThrowOnError> =>
     (options.client ?? client).post<
@@ -2299,7 +2299,7 @@ export const knowledgeBaseRollbackDocumentVersion = <ThrowOnError extends boolea
  * 400 if the target is not an archived version; 404 if the node or version does
  * not exist in the caller's organisation.
  */
-export const knowledgeBaseRestoreDocumentVersionAsDraft = <ThrowOnError extends boolean = false>(
+export const restoreDocumentVersionAsDraft = <ThrowOnError extends boolean = false>(
     options: Options<KnowledgeBaseRestoreDocumentVersionAsDraftData, ThrowOnError>,
 ): RequestResult<KnowledgeBaseRestoreDocumentVersionAsDraftResponses, KnowledgeBaseRestoreDocumentVersionAsDraftErrors, ThrowOnError> =>
     (options.client ?? client).post<
@@ -2320,7 +2320,7 @@ export const knowledgeBaseRestoreDocumentVersionAsDraft = <ThrowOnError extends 
  * 400 if the node is a folder; 404 if the document does not exist in the
  * caller's organisation.
  */
-export const knowledgeBaseListKnowledgeDocumentAttachments = <ThrowOnError extends boolean = false>(
+export const listKnowledgeDocumentAttachments = <ThrowOnError extends boolean = false>(
     options: Options<KnowledgeBaseListKnowledgeDocumentAttachmentsData, ThrowOnError>,
 ): RequestResult<
     KnowledgeBaseListKnowledgeDocumentAttachmentsResponses,
@@ -2355,7 +2355,7 @@ export const knowledgeBaseListKnowledgeDocumentAttachments = <ThrowOnError exten
  * file exceeds the upload limit (10 MB, or 5 MB for an image); 415 for any
  * other type.
  */
-export const knowledgeBaseUploadKnowledgeDocumentAttachment = <ThrowOnError extends boolean = false>(
+export const uploadKnowledgeDocumentAttachment = <ThrowOnError extends boolean = false>(
     options: Options<KnowledgeBaseUploadKnowledgeDocumentAttachmentData, ThrowOnError>,
 ): RequestResult<
     KnowledgeBaseUploadKnowledgeDocumentAttachmentResponses,
@@ -2388,7 +2388,7 @@ export const knowledgeBaseUploadKnowledgeDocumentAttachment = <ThrowOnError exte
  * exists. 409 if a version references it; 404 if the document or attachment
  * does not exist in the caller's organisation.
  */
-export const knowledgeBaseDeleteKnowledgeDocumentAttachment = <ThrowOnError extends boolean = false>(
+export const deleteKnowledgeDocumentAttachment = <ThrowOnError extends boolean = false>(
     options: Options<KnowledgeBaseDeleteKnowledgeDocumentAttachmentData, ThrowOnError>,
 ): RequestResult<
     KnowledgeBaseDeleteKnowledgeDocumentAttachmentResponses,
@@ -2418,7 +2418,7 @@ export const knowledgeBaseDeleteKnowledgeDocumentAttachment = <ThrowOnError exte
  * for a fresh URL); 404 if the token names a different attachment, or the
  * attachment or its document no longer exists.
  */
-export const knowledgeBaseGetKnowledgeDocumentAttachmentContent = <ThrowOnError extends boolean = false>(
+export const getKnowledgeDocumentAttachmentContent = <ThrowOnError extends boolean = false>(
     options: Options<KnowledgeBaseGetKnowledgeDocumentAttachmentContentData, ThrowOnError>,
 ): RequestResult<
     KnowledgeBaseGetKnowledgeDocumentAttachmentContentResponses,
@@ -2440,7 +2440,7 @@ export const knowledgeBaseGetKnowledgeDocumentAttachmentContent = <ThrowOnError 
  * `agent_id`, `status`, and `daterange`. Filters compose: when multiple are
  * supplied, the result set is the intersection.
  */
-export const reportsListReports = <ThrowOnError extends boolean = false>(
+export const listReports = <ThrowOnError extends boolean = false>(
     options?: Options<ReportsListReportsData, ThrowOnError>,
 ): RequestResult<ReportsListReportsResponses, ReportsListReportsErrors, ThrowOnError> =>
     (options?.client ?? client).get<ReportsListReportsResponses, ReportsListReportsErrors, ThrowOnError>({
@@ -2454,7 +2454,7 @@ export const reportsListReports = <ThrowOnError extends boolean = false>(
  *
  * Delete a report by ID within the caller's organisation.
  */
-export const reportsDeleteReport = <ThrowOnError extends boolean = false>(
+export const deleteReport = <ThrowOnError extends boolean = false>(
     options: Options<ReportsDeleteReportData, ThrowOnError>,
 ): RequestResult<ReportsDeleteReportResponses, ReportsDeleteReportErrors, ThrowOnError> =>
     (options.client ?? client).delete<ReportsDeleteReportResponses, ReportsDeleteReportErrors, ThrowOnError>({
@@ -2468,7 +2468,7 @@ export const reportsDeleteReport = <ThrowOnError extends boolean = false>(
  *
  * Retrieve a report by ID within the caller's organisation.
  */
-export const reportsGetReport = <ThrowOnError extends boolean = false>(
+export const getReport = <ThrowOnError extends boolean = false>(
     options: Options<ReportsGetReportData, ThrowOnError>,
 ): RequestResult<ReportsGetReportResponses, ReportsGetReportErrors, ThrowOnError> =>
     (options.client ?? client).get<ReportsGetReportResponses, ReportsGetReportErrors, ThrowOnError>({
@@ -2482,7 +2482,7 @@ export const reportsGetReport = <ThrowOnError extends boolean = false>(
  *
  * Submit a report for review (DRAFT -> IN_REVIEW). A no-op if already IN_REVIEW.
  */
-export const reportsSubmitReportForReview = <ThrowOnError extends boolean = false>(
+export const submitReportForReview = <ThrowOnError extends boolean = false>(
     options: Options<ReportsSubmitReportForReviewData, ThrowOnError>,
 ): RequestResult<ReportsSubmitReportForReviewResponses, ReportsSubmitReportForReviewErrors, ThrowOnError> =>
     (options.client ?? client).post<ReportsSubmitReportForReviewResponses, ReportsSubmitReportForReviewErrors, ThrowOnError>({
@@ -2496,7 +2496,7 @@ export const reportsSubmitReportForReview = <ThrowOnError extends boolean = fals
  *
  * Publish a report (IN_REVIEW -> PUBLISHED). A no-op if already PUBLISHED.
  */
-export const reportsPublishReport = <ThrowOnError extends boolean = false>(
+export const publishReport = <ThrowOnError extends boolean = false>(
     options: Options<ReportsPublishReportData, ThrowOnError>,
 ): RequestResult<ReportsPublishReportResponses, ReportsPublishReportErrors, ThrowOnError> =>
     (options.client ?? client).post<ReportsPublishReportResponses, ReportsPublishReportErrors, ThrowOnError>({
@@ -2510,7 +2510,7 @@ export const reportsPublishReport = <ThrowOnError extends boolean = false>(
  *
  * Unpublish a report (PUBLISHED -> IN_REVIEW). A no-op if already IN_REVIEW.
  */
-export const reportsUnpublishReport = <ThrowOnError extends boolean = false>(
+export const unpublishReport = <ThrowOnError extends boolean = false>(
     options: Options<ReportsUnpublishReportData, ThrowOnError>,
 ): RequestResult<ReportsUnpublishReportResponses, ReportsUnpublishReportErrors, ThrowOnError> =>
     (options.client ?? client).post<ReportsUnpublishReportResponses, ReportsUnpublishReportErrors, ThrowOnError>({
@@ -2526,7 +2526,7 @@ export const reportsUnpublishReport = <ThrowOnError extends boolean = false>(
  *
  * A no-op if already DRAFT.
  */
-export const reportsReturnReportToDraft = <ThrowOnError extends boolean = false>(
+export const returnReportToDraft = <ThrowOnError extends boolean = false>(
     options: Options<ReportsReturnReportToDraftData, ThrowOnError>,
 ): RequestResult<ReportsReturnReportToDraftResponses, ReportsReturnReportToDraftErrors, ThrowOnError> =>
     (options.client ?? client).post<ReportsReturnReportToDraftResponses, ReportsReturnReportToDraftErrors, ThrowOnError>({
@@ -2545,7 +2545,7 @@ export const reportsReturnReportToDraft = <ThrowOnError extends boolean = false>
  * present in the body are changed; send `null` to explicitly clear
  * `assignee` or `due_date`, and omit a field to leave it as-is.
  */
-export const reportsUpdateActionItem = <ThrowOnError extends boolean = false>(
+export const updateActionItem = <ThrowOnError extends boolean = false>(
     options: Options<ReportsUpdateActionItemData, ThrowOnError>,
 ): RequestResult<ReportsUpdateActionItemResponses, ReportsUpdateActionItemErrors, ThrowOnError> =>
     (options.client ?? client).patch<ReportsUpdateActionItemResponses, ReportsUpdateActionItemErrors, ThrowOnError>({
