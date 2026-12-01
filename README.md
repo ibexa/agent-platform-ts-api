@@ -90,11 +90,15 @@ Requirements: Node.js 22.18 or later and npm.
 
 ```bash
 npm install
-npm run build      # Type check and build the package into dist/
-npm test           # Run unit tests with Vitest
-npm run cs:check   # Run Prettier, ESLint and tsc checks
-npm run cs:fix     # Fix code style issues
+npm run build         # Type check and build the package into dist/
+npm test              # Run unit tests with Vitest
+npm run test:coverage # Run tests with V8 coverage
+npm run cs:check      # Run Prettier, ESLint and tsc checks
+npm run cs:fix        # Fix code style issues
 ```
+
+Coverage includes the generated client and is reported without a minimum threshold.
+The HTML report is available at `coverage/index.html`.
 
 ### Project structure
 

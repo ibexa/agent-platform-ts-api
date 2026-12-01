@@ -41,6 +41,7 @@ export default defineConfig({
             provider: 'v8',
             include: ['lib/**/*.ts'],
             exclude: ['lib/**/*.test.ts'],
+            reporter: ['text', 'html', 'lcov'],
         },
     },
 });
