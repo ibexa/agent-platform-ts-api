@@ -1,0 +1,83 @@
+name: Update API client
+
+on:
+    workflow_dispatch:
+        inputs:
+            spec-url:
+                description: 'URL of the OpenAPI specification'
+                required: true
+                default: 'https://api.ibexa.ai/api/v1/openapi.json'
+                type: string
+
+concurrency:
+    group: update-api-client
+    cancel-in-progress: false
+
+jobs:
+    update:
+        name: Regenerate client from the OpenAPI specification
+        runs-on: ubuntu-24.04
+        timeout-minutes: 15
+        permissions:
+            contents: write
+            pull-requests: write
+
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: '24'
+                  cache: npm
+
+            - run: npm ci
+
+            - name: Fetch OpenAPI specification
+              run: npm run openapi:fetch -- "$SPEC_URL"
+              env:
+                  SPEC_URL: ${{ inputs.spec-url }}
+
+            - name: Regenerate client
+              run: npm run generate
+
+            - name: Read specification version
+              id: spec
+              run: echo "version=$(node -p "require('./openapi/openapi.json').info.version")" >> "$GITHUB_OUTPUT"
+
+            - name: Code style check
+              run: npm run cs:check
+
+            - name: Unit tests
+              run: npm test
+
+            - name: Build
+              run: npm run build
+
+            - name: Create pull request
+              id: pr
+              uses: peter-evans/create-pull-request@v7
+              with:
+                  branch: update-api-client
+                  delete-branch: true
+                  add-paths: |
+                      openapi/openapi.json
+                      lib/client/**
+                  commit-message: 'Updated API client to specification ${{ steps.spec.outputs.version }}'
+                  title: 'Updated API client to specification ${{ steps.spec.outputs.version }}'
+                  body: |
+                      Regenerated the API client with `@hey-api/openapi-ts` from `${{ inputs.spec-url }}` (specification version `${{ steps.spec.outputs.version }}`).
+
+                      Only operations tagged as `public` are included.
+
+                      Triggered by @${{ github.actor }} via [workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}).
+
+            - name: Summary
+              run: |
+                  if [ -n "$PR_URL" ]; then
+                      echo "Pull request ($PR_OPERATION): $PR_URL" >> "$GITHUB_STEP_SUMMARY"
+                  else
+                      echo "The API client is already up to date." >> "$GITHUB_STEP_SUMMARY"
+                  fi
+              env:
+                  PR_URL: ${{ steps.pr.outputs.pull-request-url }}
+                  PR_OPERATION: ${{ steps.pr.outputs.pull-request-operation }}
