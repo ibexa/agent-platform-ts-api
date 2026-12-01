@@ -1,0 +1,9 @@
+{
+    "extends": "./tsconfig.lib.json",
+    "compilerOptions": {
+        "types": [],
+        "lib": ["ES2022", "DOM", "DOM.Iterable"]
+    },
+    "include": ["lib"],
+    "exclude": ["lib/**/*.test.ts"]
+}
