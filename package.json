@@ -1,6 +1,6 @@
 {
     "name": "@ibexa/agent-platform-api",
-    "version": "0.1.0",
+    "version": "1.0.0-beta4",
     "type": "module",
     "description": "TypeScript REST API client for the Ibexa Agentic Marketing Platform.",
     "license": "GPL-2.0-only",
