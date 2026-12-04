@@ -125,8 +125,14 @@ npm run generate                                # Regenerate the client from ope
 ### Publishing
 
 The **Publish to GitHub Packages** workflow builds and publishes the package when a GitHub release is published.
-The release tag must match the `version` in `package.json`, with an optional `v` prefix.
-You can also trigger the workflow manually.
+Before creating the release tag, update the version with `npm version <version> --no-git-tag-version` and commit
+both `package.json` and `package-lock.json`. The release tag must point to that commit and match the `version` in
+`package.json`, with an optional `v` prefix.
+
+If a release tag points to an earlier commit, rerunning its failed job will still use that earlier commit.
+Create a new release with a matching tag on the corrected commit, or manually trigger the workflow on a branch
+containing the corrected commit after verifying its contents and package version. Manual runs publish the selected
+branch's package version without checking a release tag; the original release tag and source archive remain unchanged.
 
 ## COPYRIGHT
 
