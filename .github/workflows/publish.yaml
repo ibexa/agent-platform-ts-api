@@ -50,6 +50,12 @@ jobs:
               run: npm run build
 
             - name: Publish to GitHub Packages
-              run: npm publish
+              run: |
+                  version="$(node -p "require('./package.json').version")"
+                  case "${version%%+*}" in
+                      *-*) tag=next ;;
+                      *) tag=latest ;;
+                  esac
+                  npm publish --tag "$tag"
               env:
                   NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

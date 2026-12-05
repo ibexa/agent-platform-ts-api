@@ -127,6 +127,7 @@ npm run generate                                # Regenerate the client from ope
 The **Publish to GitHub Packages** workflow builds and publishes the package when a GitHub release is published.
 The release tag must match the `version` in `package.json`, with an optional `v` prefix.
 You can also trigger the workflow manually.
+Prerelease versions are published with the `next` npm distribution tag; stable versions use `latest`.
 
 ## COPYRIGHT
 
