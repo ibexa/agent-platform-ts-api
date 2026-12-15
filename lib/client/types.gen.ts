@@ -88,6 +88,20 @@ export type ActionItemsBlock = {
 };
 
 /**
+ * AgentBookmarkPayloadSchema
+ *
+ * Pydantic schema for bookmarking or unbookmarking an agent.
+ */
+export type AgentBookmarkPayloadSchema = {
+    /**
+     * Is Bookmarked
+     *
+     * True to bookmark the agent, false to remove the bookmark
+     */
+    is_bookmarked: boolean;
+};
+
+/**
  * AgentCostForecastResponseSchema
  *
  * Actual daily cost and credits plus end-of-month projection for a specific agent.
@@ -142,6 +156,12 @@ export type AgentDetailResponseSchema = {
      */
     can_be_subagent: boolean;
     /**
+     * Is Bookmarked
+     *
+     * Whether the current user bookmarked the agent. Bookmarks are personal and list the agent first for that user.
+     */
+    is_bookmarked: boolean;
+    /**
      * Agent budget in credits. Always present; an uncapped budget is the scope 'unlimited'.
      */
     budget: BudgetSchema;
@@ -195,6 +215,28 @@ export type AgentDetailResponseSchema = {
      * Folder nodes the agent's knowledge-base access is confined to. Non-empty only when scope is 'branch'.
      */
     knowledge_base_node_ids?: Array<number>;
+    /**
+     * Which knowledge-base skills the agent may load at run time: 'none' (no skills), 'all' (every published skill of the organisation), 'branch' (every published skill under the `skill_branch_node_ids` folders) or 'explicit' (exactly the `skill_node_ids` skills). 'all' and 'branch' pick up skills published later; at most 20 skills, first by name, are offered per run. Independent of `knowledge_base_scope`.
+     */
+    skill_scope?: SkillScope;
+    /**
+     * Skill Branch Node Ids
+     *
+     * Folder nodes whose published skills the agent may use. Non-empty only when `skill_scope` is 'branch'.
+     */
+    skill_branch_node_ids?: Array<number>;
+    /**
+     * Skills
+     *
+     * The knowledge-base skills the agent may load, ordered by name, with the published description the agent is served. For 'explicit', the chosen skills: send their `node_id`s as `skill_node_ids` to change them. For 'all' and 'branch', the skills the agent finds right now, exactly as a run would offer them (at most 20); this changes as skills are published or deleted. Empty for 'none'.
+     */
+    skills?: Array<AgentSkillResponseSchema>;
+    /**
+     * Skills Truncated
+     *
+     * True when 'all' or 'branch' finds more skills than an agent is offered, so some published skills are left out of `skills` and of the agent's runs. Narrow the branch, or choose skills explicitly, to control which ones it gets.
+     */
+    skills_truncated?: boolean;
     /**
      * Metrics this agent is evaluated against, with per-metric thresholds and weights.
      */
@@ -383,6 +425,12 @@ export type AgentListItemResponseSchema = {
      */
     can_be_subagent: boolean;
     /**
+     * Is Bookmarked
+     *
+     * Whether the current user bookmarked the agent. Bookmarks are personal and list the agent first for that user.
+     */
+    is_bookmarked: boolean;
+    /**
      * Created By
      */
     created_by: string | null;
@@ -468,6 +516,36 @@ export type AgentMetricsSchema = {
      * Success Ratio
      */
     success_ratio?: number | null;
+};
+
+/**
+ * AgentSkillResponseSchema
+ *
+ * A knowledge-base skill attached to an agent.
+ */
+export type AgentSkillResponseSchema = {
+    /**
+     * Node Id
+     */
+    node_id: number;
+    /**
+     * Name
+     *
+     * The name the agent activates the skill by.
+     */
+    name: string;
+    /**
+     * Description
+     *
+     * The published version's description: what the agent reads to decide when to use the skill.
+     */
+    description: string;
+    /**
+     * Published Version Id
+     *
+     * The version the agent is served at run time.
+     */
+    published_version_id: number;
 };
 
 /**
@@ -564,6 +642,12 @@ export type AgentUsingKnowledgeNodeResponseSchema = {
      * Is Enabled
      */
     is_enabled: boolean;
+    /**
+     * Skill Attached
+     *
+     * True when the node is a skill attached to this agent; false when the agent only reaches the node through its knowledge-base scope.
+     */
+    skill_attached: boolean;
 };
 
 /**
@@ -642,6 +726,24 @@ export type BodyKnowledgeBaseCreateDocumentFromFile = {
      * Summary
      */
     summary?: string | null;
+};
+
+/**
+ * Body_knowledge-base-import_skill
+ */
+export type BodyKnowledgeBaseImportSkill = {
+    /**
+     * File
+     */
+    file: Blob | File;
+    /**
+     * Parent Id
+     */
+    parent_id?: number | null;
+    /**
+     * Name
+     */
+    name?: string | null;
 };
 
 /**
@@ -1107,6 +1209,22 @@ export type CreateAgentPayloadSchema = {
      */
     knowledge_base_node_ids?: Array<number>;
     /**
+     * Which knowledge-base skills the agent may load at run time: 'none' (no skills), 'all' (every published skill of the organisation), 'branch' (every published skill under the `skill_branch_node_ids` folders) or 'explicit' (exactly the `skill_node_ids` skills). 'all' and 'branch' pick up skills published later; at most 20 skills, first by name, are offered per run. Independent of `knowledge_base_scope`.
+     */
+    skill_scope?: SkillScope;
+    /**
+     * Skill Node Ids
+     *
+     * Knowledge-base skills the agent may use, by node id, when `skill_scope` is 'explicit'. Each must be a published skill of the organisation; at most 20. When `skill_scope` is omitted, a non-empty list means 'explicit' and an empty one 'none'.
+     */
+    skill_node_ids?: Array<number>;
+    /**
+     * Skill Branch Node Ids
+     *
+     * Folder node ids whose published skills, at any depth, the agent may use. Required (one or more) when `skill_scope` is 'branch'; must be omitted otherwise.
+     */
+    skill_branch_node_ids?: Array<number>;
+    /**
      * Metrics this agent is evaluated against, with per-metric thresholds and weights.
      */
     eval_config?: EvalConfigSchema | null;
@@ -1175,6 +1293,12 @@ export type CreateAgentResponseSchema = {
      */
     can_be_subagent: boolean;
     /**
+     * Is Bookmarked
+     *
+     * Whether the current user bookmarked the agent. Bookmarks are personal and list the agent first for that user.
+     */
+    is_bookmarked: boolean;
+    /**
      * Agent budget in credits. Always present; an uncapped budget is the scope 'unlimited'.
      */
     budget: BudgetSchema;
@@ -1228,6 +1352,28 @@ export type CreateAgentResponseSchema = {
      * Folder nodes the agent's knowledge-base access is confined to. Non-empty only when scope is 'branch'.
      */
     knowledge_base_node_ids?: Array<number>;
+    /**
+     * Which knowledge-base skills the agent may load at run time: 'none' (no skills), 'all' (every published skill of the organisation), 'branch' (every published skill under the `skill_branch_node_ids` folders) or 'explicit' (exactly the `skill_node_ids` skills). 'all' and 'branch' pick up skills published later; at most 20 skills, first by name, are offered per run. Independent of `knowledge_base_scope`.
+     */
+    skill_scope?: SkillScope;
+    /**
+     * Skill Branch Node Ids
+     *
+     * Folder nodes whose published skills the agent may use. Non-empty only when `skill_scope` is 'branch'.
+     */
+    skill_branch_node_ids?: Array<number>;
+    /**
+     * Skills
+     *
+     * The knowledge-base skills the agent may load, ordered by name, with the published description the agent is served. For 'explicit', the chosen skills: send their `node_id`s as `skill_node_ids` to change them. For 'all' and 'branch', the skills the agent finds right now, exactly as a run would offer them (at most 20); this changes as skills are published or deleted. Empty for 'none'.
+     */
+    skills?: Array<AgentSkillResponseSchema>;
+    /**
+     * Skills Truncated
+     *
+     * True when 'all' or 'branch' finds more skills than an agent is offered, so some published skills are left out of `skills` and of the agent's runs. Narrow the branch, or choose skills explicitly, to control which ones it gets.
+     */
+    skills_truncated?: boolean;
     /**
      * Metrics this agent is evaluated against, with per-metric thresholds and weights.
      */
@@ -1342,15 +1488,18 @@ export type CreateExecutionResponseSchema = {
  *
  * Request schema for creating a knowledge-base node.
  *
- * `markdown` / `source_file_id` apply to `document` nodes; for a `folder` they
- * must be omitted (validation fails if provided). `summary` and `metadata` apply
- * to both node types. Tenancy comes from the authenticated caller, not the
- * payload.
+ * `markdown` / `source_file_id` apply to `document` nodes and
+ * `description` / `tags` / `instructions` to `skill` nodes; for any other node
+ * type they must be omitted (validation fails if provided). `summary` and
+ * `metadata` apply to every node type. Tenancy comes from the authenticated
+ * caller, not the payload.
  */
 export type CreateNodePayloadSchema = {
     node_type: NodeType;
     /**
      * Name
+     *
+     * The node's name. For a skill it is the identifier agents activate it by: lowercase letters, digits and single hyphens, at most 64 characters, unique among the organisation's skills.
      */
     name: string;
     /**
@@ -1365,6 +1514,24 @@ export type CreateNodePayloadSchema = {
      * Source File Id
      */
     source_file_id?: string | null;
+    /**
+     * Description
+     *
+     * Skills only. What the skill does and when to use it: the only text an agent reads before deciding to activate the skill.
+     */
+    description?: string;
+    /**
+     * Tags
+     *
+     * Skills only. Labels for finding the skill; trimmed, lowercased and de-duplicated, then at most 20.
+     */
+    tags?: Array<string>;
+    /**
+     * Instructions
+     *
+     * Skills only. The Markdown instructions an agent follows once it activates the skill. Omit it to start from the instructions template.
+     */
+    instructions?: string | null;
     /**
      * Summary
      *
@@ -1508,6 +1675,170 @@ export type DataTableBlock = {
  * task picks it up, then to a terminal `COMPLETED` or `FAILED`.
  */
 export type DocumentParseStatus = 'pending' | 'processing' | 'completed' | 'failed';
+
+/**
+ * DuplicateAgentPayloadSchema
+ *
+ * Pydantic schema for duplicating an agent.
+ */
+export type DuplicateAgentPayloadSchema = {
+    /**
+     * Name
+     *
+     * Name of the new agent. When omitted, the first free one of '<source name> (duplicate)', '<source name> (duplicate) (2)', ... is used.
+     */
+    name?: string | null;
+};
+
+/**
+ * DuplicateAgentResponseSchema
+ *
+ * Pydantic schema for the duplicated agent.
+ */
+export type DuplicateAgentResponseSchema = {
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Organisation Id
+     */
+    organisation_id: number;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Identifier
+     */
+    identifier: string;
+    /**
+     * Instruction
+     */
+    instruction: string;
+    /**
+     * Is Enabled
+     */
+    is_enabled: boolean;
+    /**
+     * Can Be Subagent
+     */
+    can_be_subagent: boolean;
+    /**
+     * Is Bookmarked
+     *
+     * Whether the current user bookmarked the agent. Bookmarks are personal and list the agent first for that user.
+     */
+    is_bookmarked: boolean;
+    /**
+     * Agent budget in credits. Always present; an uncapped budget is the scope 'unlimited'.
+     */
+    budget: BudgetSchema;
+    /**
+     * How execution failures are handled. Always present; the default is 'fail'.
+     */
+    retry_policy: RetryPolicySchema;
+    /**
+     * Created By
+     */
+    created_by: string | null;
+    /**
+     * Description
+     */
+    description?: string | null;
+    /**
+     * Language Model Provider Id
+     */
+    language_model_provider_id?: number | null;
+    /**
+     * Model Id
+     */
+    model_id?: string | null;
+    /**
+     * Is Model Valid
+     */
+    is_model_valid?: boolean | null;
+    /**
+     * Input Schema
+     *
+     * JSON Schema describing the expected input structure for this agent.
+     */
+    input_schema?: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * Output Schema
+     *
+     * JSON Schema describing the expected output structure for this agent.
+     */
+    output_schema?: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * Knowledge-base access: 'none' (no access), 'all' (whole knowledge base), or 'branch' (one or more folder subtrees).
+     */
+    knowledge_base_scope: KnowledgeBaseScope;
+    /**
+     * Knowledge Base Node Ids
+     *
+     * Folder nodes the agent's knowledge-base access is confined to. Non-empty only when scope is 'branch'.
+     */
+    knowledge_base_node_ids?: Array<number>;
+    /**
+     * Which knowledge-base skills the agent may load at run time: 'none' (no skills), 'all' (every published skill of the organisation), 'branch' (every published skill under the `skill_branch_node_ids` folders) or 'explicit' (exactly the `skill_node_ids` skills). 'all' and 'branch' pick up skills published later; at most 20 skills, first by name, are offered per run. Independent of `knowledge_base_scope`.
+     */
+    skill_scope?: SkillScope;
+    /**
+     * Skill Branch Node Ids
+     *
+     * Folder nodes whose published skills the agent may use. Non-empty only when `skill_scope` is 'branch'.
+     */
+    skill_branch_node_ids?: Array<number>;
+    /**
+     * Skills
+     *
+     * The knowledge-base skills the agent may load, ordered by name, with the published description the agent is served. For 'explicit', the chosen skills: send their `node_id`s as `skill_node_ids` to change them. For 'all' and 'branch', the skills the agent finds right now, exactly as a run would offer them (at most 20); this changes as skills are published or deleted. Empty for 'none'.
+     */
+    skills?: Array<AgentSkillResponseSchema>;
+    /**
+     * Skills Truncated
+     *
+     * True when 'all' or 'branch' finds more skills than an agent is offered, so some published skills are left out of `skills` and of the agent's runs. Narrow the branch, or choose skills explicitly, to control which ones it gets.
+     */
+    skills_truncated?: boolean;
+    /**
+     * Metrics this agent is evaluated against, with per-metric thresholds and weights.
+     */
+    eval_config?: EvalConfigSchema | null;
+    /**
+     * Graph Recursion Limit
+     *
+     * Per-agent override for the LangGraph recursion limit (max steps in the tool-calling loop). Must not exceed the platform cap (100). If null, LangGraph's own default (25) is used.
+     */
+    graph_recursion_limit?: number | null;
+    /**
+     * Behavior when the conversation nears the model's context window: 'stop' (default, run fails once the request is over-length), 'context_editing' (clear old tool results), or 'summarization' (replace older messages with an LLM-generated summary).
+     */
+    context_window_strategy?: ContextWindowStrategy;
+    /**
+     * Agents Catalog Entry Id
+     *
+     * Optional reference to the agents catalog entry this agent was created from. Used to track catalog template popularity.
+     */
+    agents_catalog_entry_id?: number | null;
+    /**
+     * The impact (ROI) one run of this agent generates. Null when no impact metric is configured.
+     */
+    impact_metric?: ImpactMetricSchema | null;
+    /**
+     * Long-term memory access breadth: 'none' (default, no memory), 'user' (this agent's own per-user memory only), or 'organisation' (also the organisation's shared memory).
+     */
+    memory_scope?: AgentMemoryScope;
+    /**
+     * 'read_only' (default, recall only) or 'read_write' (may also remember/forget). Must be 'read_only' when memory_scope is 'none'.
+     */
+    memory_access?: AgentMemoryAccess;
+};
 
 /**
  * EmbeddingStatus
@@ -1878,6 +2209,32 @@ export type EvaluationTargetListResponseSchema = {
 export type EvaluationTargetType = 'execution' | 'message' | 'conversation';
 
 /**
+ * ExecutionCreditsBreakdownSchema
+ *
+ * An execution's credits split by what they paid for. Adds up to `credits`.
+ */
+export type ExecutionCreditsBreakdownSchema = {
+    /**
+     * Steps
+     *
+     * What the run's model and MCP calls cost, sub-agents' included, across all of its attempts. The credits of its top-level trace steps, of every attempt, add up to it, to within 0.00000001 per step when a rate is finer than that. Nested steps are already counted in their delegation's credits
+     */
+    steps: string;
+    /**
+     * Run Time
+     *
+     * What the run's duration cost
+     */
+    run_time: string;
+    /**
+     * Run Fee
+     *
+     * The fee for starting the run
+     */
+    run_fee: string;
+};
+
+/**
  * ExecutionDurationStatsSchema
  *
  * Execution duration statistics.
@@ -1904,6 +2261,47 @@ export type ExecutionDurationStatsSchema = {
      * Max Duration Seconds
      */
     max_duration_seconds: number | null;
+};
+
+/**
+ * ExecutionErrorCode
+ *
+ * Why a run failed, in the same codes a chat turn's `error` frame carries.
+ *
+ * An exception nothing recognises is `INTERNAL_ERROR`, never left uncoded, so
+ * a failed run always says which kind of failure it was.
+ */
+export type ExecutionErrorCode =
+    | 'not_found'
+    | 'bad_request'
+    | 'forbidden'
+    | 'locked'
+    | 'timeout'
+    | 'insufficient_credits'
+    | 'provider_quota_exceeded'
+    | 'provider_rate_limited'
+    | 'recursion_limit'
+    | 'model_error'
+    | 'mcp_error'
+    | 'worker_lost'
+    | 'internal_error';
+
+/**
+ * ExecutionErrorSchema
+ *
+ * Why an execution failed.
+ */
+export type ExecutionErrorSchema = {
+    /**
+     * Kind of failure, in the same codes a chat stream's `error` frame carries. `internal_error` for a failure the platform did not expect, whose details are not shown
+     */
+    code: ExecutionErrorCode;
+    /**
+     * Message
+     *
+     * What went wrong, safe to show the user
+     */
+    message: string;
 };
 
 /**
@@ -2016,6 +2414,10 @@ export type ExecutionListItemResponseSchema = {
      * Total credits consumed by this execution, or null if none were recorded.
      */
     credits?: string | null;
+    /**
+     * Why the run failed. Null unless `status` is FAILURE, and null for runs that failed before failures were recorded
+     */
+    error?: ExecutionErrorSchema | null;
 };
 
 /**
@@ -2064,6 +2466,12 @@ export type ExecutionMcpServerSchema = {
      * What the server provides, from its catalog entry. Null for a server added by hand rather than installed from the catalog
      */
     description: string | null;
+    /**
+     * Icon Url
+     *
+     * Icon URL: the one the server reports about itself, else its catalog entry's. Null when it has neither
+     */
+    icon_url: string | null;
 };
 
 /**
@@ -2161,7 +2569,7 @@ export type ExecutionResponseSchema = {
      */
     updated_at: string | null;
     /**
-     * Token usage and cost, available once execution succeeds
+     * Token usage and cost, available once the execution has finished. A failed run reports what it spent before the failure
      */
     usage?: ExecutionUsageSchema | null;
     /**
@@ -2170,6 +2578,10 @@ export type ExecutionResponseSchema = {
      * Total credits consumed by this execution, or null if none were recorded.
      */
     credits?: string | null;
+    /**
+     * `credits` split by what they paid for, read with them, so the three always add up to `credits`. Null whenever `credits` is, and when the split does not account for all of it (a charge recorded for no known metric). Served only by this endpoint, never by the executions list
+     */
+    credits_breakdown?: ExecutionCreditsBreakdownSchema | null;
     /**
      * The model the agent runs on
      */
@@ -2189,13 +2601,13 @@ export type ExecutionResponseSchema = {
     /**
      * Tool Calls
      *
-     * How many tool calls the run made. Excludes the platform's own system tools (conversation context). 0 for a run that failed, whose conversation is discarded with it
+     * How many tool calls the run made. Excludes the platform's own system tools (conversation context). A run that failed counts only the calls that finished before the failure
      */
     tool_calls?: number;
     /**
      * Llm Calls
      *
-     * How many times the run reached a model. Counted the same way as `tool_calls` and with the same limits: a model call that requested nothing but system tools is not counted, and a failed run reports 0
+     * How many times the run reached a model. Counted the same way as `tool_calls` and with the same limits: a model call that requested nothing but system tools is not counted, and a failed run counts only the calls that finished before the failure
      */
     llm_calls?: number;
     /**
@@ -2204,6 +2616,44 @@ export type ExecutionResponseSchema = {
      * A short outcome-focused recap of what this run did, written by a model after the run ends. Null while it is still being written — it is generated in the background once the run finishes, so it is never present the moment the run completes and appears on a later read. Also null for a run that produced no conversation, and for cancelled and failed runs, which are not summarised. Describes the run as it ended and is not revised if the conversation is continued afterwards. Served only by this endpoint, never by the executions list
      */
     summary?: string | null;
+    /**
+     * Why the run failed. Null unless `status` is FAILURE, and null for runs that failed before failures were recorded
+     */
+    error?: ExecutionErrorSchema | null;
+    /**
+     * User who canceled the run. Null unless it was canceled
+     */
+    canceled_by?: ExecutionUserSchema | null;
+    /**
+     * Canceled At
+     *
+     * When the cancel was committed. A run already under way stops at its next step, so `finished_at` can be later
+     */
+    canceled_at?: string | null;
+    /**
+     * Attempts
+     *
+     * How many attempts the run made, counting from 1, as an agent with a retry policy can run again after a failure. Null for a run from before attempts were counted
+     */
+    attempts?: number | null;
+    /**
+     * Parent Execution Id
+     *
+     * The run whose agent started this one in the background. Null unless an agent started this run from within another run, and once that run is deleted
+     */
+    parent_execution_id?: number | null;
+    /**
+     * Parent Trace Step Id
+     *
+     * The delegation step of the parent run that started this one, listed in that run's trace. Null when the step was not recorded, and once the parent run is deleted
+     */
+    parent_trace_step_id?: number | null;
+    /**
+     * Trace Id
+     *
+     * The OTel trace id covering this attempt's run, for correlating with an external observability tool (e.g. Kibana APM). Null whenever OTel is disabled, or for a run from before this field existed
+     */
+    trace_id?: string | null;
 };
 
 /**
@@ -2352,6 +2802,12 @@ export type ExecutionStepResponseSchema = {
      */
     mcp_server_name: string | null;
     /**
+     * Mcp Server Icon Url
+     *
+     * Icon URL of the MCP server as it was at the time of the call, kept alongside its name. Null when the server had no icon, and for calls recorded before icons were kept
+     */
+    mcp_server_icon_url: string | null;
+    /**
      * Created At
      *
      * When the step was recorded
@@ -2369,6 +2825,252 @@ export type ExecutionStepResponseSchema = {
  * when nobody knows whether it was is worse than one shown as unknown.
  */
 export type ExecutionStepStatus = 'completed' | 'failed' | 'unknown';
+
+/**
+ * ExecutionTraceAgentSchema
+ *
+ * The agent that ran a step, as it was when the step started.
+ */
+export type ExecutionTraceAgentSchema = {
+    /**
+     * Id
+     *
+     * Agent ID. May no longer resolve
+     */
+    id: number | null;
+    /**
+     * Name
+     *
+     * The agent's name when the step started
+     */
+    name: string;
+};
+
+/**
+ * ExecutionTraceErrorSchema
+ *
+ * Why a step failed.
+ */
+export type ExecutionTraceErrorSchema = {
+    /**
+     * Code
+     *
+     * Kind of failure. A model step uses the codes of an execution's `error`; a tool step uses `tool_error`, `mcp_auth_required`, `mcp_timeout`, or `mcp_tool_error` when the MCP server answered that the tool failed
+     */
+    code: string;
+    /**
+     * Message
+     *
+     * What went wrong
+     */
+    message: string;
+};
+
+/**
+ * ExecutionTraceMCPServerSchema
+ *
+ * The MCP server that answered a tool step, as it was at the time.
+ */
+export type ExecutionTraceMcpServerSchema = {
+    /**
+     * Id
+     *
+     * MCP server ID. May no longer resolve
+     */
+    id: number | null;
+    /**
+     * Name
+     *
+     * The server's name at the time
+     */
+    name: string | null;
+    /**
+     * Icon Url
+     *
+     * The server's icon at the time: the one it reports about itself, else its catalog entry's. Null when it had neither, and for a step recorded before icons were kept
+     */
+    icon_url: string | null;
+};
+
+/**
+ * ExecutionTraceResponseSchema
+ *
+ * A page of a run's trace, in the order the steps started.
+ */
+export type ExecutionTraceResponseSchema = {
+    /**
+     * Data
+     *
+     * The steps
+     */
+    data: Array<ExecutionTraceStepResponseSchema>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to read the next page. Null on the last page
+     */
+    next_cursor: number | null;
+    /**
+     * Has More
+     *
+     * Whether another page follows
+     */
+    has_more: boolean;
+    /**
+     * Recorded
+     *
+     * False when the run has no recorded attempt: it is from before the trace, or it never started (still queued, canceled before it started, or refused before starting). Its steps, if any, are rebuilt from its conversation, and what only the trace records (the attempt, the model, tokens, the end time, credits) is null. A recorded run can still have no steps, if it failed before its first model call
+     */
+    recorded: boolean;
+};
+
+/**
+ * ExecutionTraceStepResponseSchema
+ *
+ * One model call, tool attempt or summary of a run.
+ */
+export type ExecutionTraceStepResponseSchema = {
+    /**
+     * Id
+     *
+     * Step ID, which also orders the steps: a later step has a higher ID. For a run from before the trace, the ID of the message the step was rebuilt from
+     */
+    id: number;
+    /**
+     * Parent Step Id
+     *
+     * The step this step is nested under, such as the delegation that ran its sub-agent. Null at the top level
+     */
+    parent_step_id: number | null;
+    /**
+     * Attempt
+     *
+     * Which attempt of the run the step belongs to, from 1. Null for a run from before the trace
+     */
+    attempt: number | null;
+    /**
+     * `input` for what the attempt started from, always its first step; `model_call` for a model call that asked for tools, `response` for one that answered, `summary` for a context-window summary, `tool_call` for one tool attempt, `delegation` for a call to a sub-agent, `skill_load` for an attempt to load a knowledge-base skill (`input` names the skill, `output` is its instructions marked with the published version served), `skill_attachment` for an attempt to read files attached to a skill (`input` names the skill and the attachment ids, `output` is their content)
+     */
+    type: TraceStepType;
+    /**
+     * `running` until the call ends. `interrupted` if the run stopped first. `unknown` only for a tool step of a run from before the trace whose outcome was never saved
+     */
+    status: TraceStepStatus;
+    /**
+     * The agent that ran it
+     */
+    agent: ExecutionTraceAgentSchema;
+    /**
+     * Model Identifier
+     *
+     * `provider_type/model_id`, on model and summary steps
+     */
+    model_identifier: string | null;
+    /**
+     * Tool Name
+     *
+     * On tool steps
+     */
+    tool_name: string | null;
+    /**
+     * Tool Call Id
+     *
+     * On tool steps
+     */
+    tool_call_id: string | null;
+    /**
+     * The MCP server that answered a tool step, if any
+     */
+    mcp_server: ExecutionTraceMcpServerSchema | null;
+    /**
+     * Input
+     *
+     * A tool step's arguments, or the tools a model step asked for. On an `input` step, `{args, user, trigger}`: the run's arguments; who started it, `{id, email, full_name}`, null when no user did; and how, `{id, definition_id, type, label}`, null when no trigger did. Copied when the attempt started. Over 64 KiB of JSON it is replaced by `{"truncated": true, "preview": "..."}`, the start of its JSON
+     */
+    input: unknown | null;
+    /**
+     * Input Truncated
+     *
+     * Whether `input` was over 64 KiB and replaced by its start
+     */
+    input_truncated: boolean;
+    /**
+     * Output
+     *
+     * The tool's result or the model's text, cut at 64 KiB
+     */
+    output: string | null;
+    /**
+     * Output Truncated
+     *
+     * Whether `output` was cut
+     */
+    output_truncated: boolean;
+    /**
+     * Why the step failed. Null unless `status` is `failed`
+     */
+    error: ExecutionTraceErrorSchema | null;
+    /**
+     * On model and summary steps, when the provider reported them
+     */
+    tokens: ExecutionTraceTokensSchema | null;
+    /**
+     * Credits
+     *
+     * What the step cost, priced as the credit ledger charges it, when the step closed: a model or summary call its tokens and one call, each attempt of an MCP tool one call, anything else nothing. A model call that failed costs 0. It includes the credits of the steps nested under it, so a delegation shows what its sub-agent cost: never add nested steps to it again. Null while the step runs, on the `input` step, and when it could not be priced, such as a step cut off before it closed
+     */
+    credits: string | null;
+    /**
+     * Started At
+     *
+     * When the call started
+     */
+    started_at: string;
+    /**
+     * Finished At
+     *
+     * When the call ended. Null while it runs
+     */
+    finished_at: string | null;
+    /**
+     * Duration Ms
+     *
+     * How long the call took. Null while it runs
+     */
+    duration_ms: number | null;
+    /**
+     * Has Children
+     *
+     * Whether steps are nested under this one: a delegation's sub-agent steps, listed with `parent_step_id` set to this step's id
+     */
+    has_children: boolean;
+    /**
+     * Child Execution Id
+     *
+     * The run this step started in the background, on a `run_agent_in_background` delegation. That run has its own trace. Null on every other step
+     */
+    child_execution_id: number | null;
+};
+
+/**
+ * ExecutionTraceTokensSchema
+ *
+ * The tokens a model step used, as the provider reported them.
+ */
+export type ExecutionTraceTokensSchema = {
+    /**
+     * Input
+     *
+     * Input tokens
+     */
+    input: number | null;
+    /**
+     * Output
+     *
+     * Output tokens
+     */
+    output: number | null;
+};
 
 /**
  * ExecutionTriggerSchema
@@ -2389,7 +3091,7 @@ export type ExecutionTriggerSchema = {
      */
     definition_id: string | null;
     /**
-     * Coarse bucket of the trigger that started this execution (MANUAL, SCHEDULER, WEBHOOK, or UNKNOWN if unattributed), derived from `definition_id`. UNKNOWN covers runs created before the platform began recording their origin, and runs it starts directly rather than through a trigger
+     * Coarse bucket of the trigger that started this execution (MANUAL, SCHEDULER, WEBHOOK, REMOTE, PLATFORM, or UNKNOWN if unattributed), derived from `definition_id`. UNKNOWN covers runs created before the platform began recording their origin, and runs it starts directly rather than through a trigger
      */
     type: TriggerType;
     /**
@@ -2438,7 +3140,7 @@ export type ExecutionTriggerSummarySchema = {
      */
     definition_id: string | null;
     /**
-     * Coarse bucket of the trigger that started this execution (MANUAL, SCHEDULER, WEBHOOK, or UNKNOWN if unattributed), derived from `definition_id`. UNKNOWN covers runs created before the platform began recording their origin, and runs it starts directly rather than through a trigger
+     * Coarse bucket of the trigger that started this execution (MANUAL, SCHEDULER, WEBHOOK, REMOTE, PLATFORM, or UNKNOWN if unattributed), derived from `definition_id`. UNKNOWN covers runs created before the platform began recording their origin, and runs it starts directly rather than through a trigger
      */
     type: TriggerType;
     /**
@@ -2658,6 +3360,16 @@ export type ForkConversationPayloadSchema = {
 };
 
 /**
+ * HTTPValidationError
+ */
+export type HttpValidationError = {
+    /**
+     * Detail
+     */
+    detail?: Array<ValidationError>;
+};
+
+/**
  * HeaderBlock
  */
 export type HeaderBlock = {
@@ -2678,6 +3390,13 @@ export type HeaderBlock = {
      */
     text: string;
 };
+
+/**
+ * IdentitySource
+ *
+ * Where a user's identity is managed.
+ */
+export type IdentitySource = 'local' | 'keycloak';
 
 /**
  * ImageBlock
@@ -2825,7 +3544,7 @@ export type KnowledgeBaseScope = 'none' | 'all' | 'branch';
 /**
  * KnowledgeDocumentAttachmentListResponseSchema
  *
- * A document's attachments, oldest first.
+ * A document's or skill's attachments, oldest first.
  */
 export type KnowledgeDocumentAttachmentListResponseSchema = {
     /**
@@ -2841,13 +3560,13 @@ export type KnowledgeDocumentAttachmentListResponseSchema = {
 /**
  * KnowledgeDocumentAttachmentResponseSchema
  *
- * An image or file attached to a document.
+ * An image or file attached to a document or skill.
  */
 export type KnowledgeDocumentAttachmentResponseSchema = {
     /**
      * Id
      *
-     * Attachment id. The document's Markdown references the attachment as `attachment:<id>`, e.g. `![Diagram](attachment:<id>)` for an inline image or `[Spec](attachment:<id>)` for a download link.
+     * Attachment id. The document's Markdown or the skill's instructions reference the attachment as `attachment:<id>`, e.g. `![Diagram](attachment:<id>)` for an inline image or `[Spec](attachment:<id>)` for a download link.
      */
     id: string;
     /**
@@ -3295,6 +4014,289 @@ export type KnowledgeNodeUserSchema = {
 };
 
 /**
+ * KnowledgeSkillListItemResponseSchema
+ *
+ * One skill in the organisation's skill listing.
+ */
+export type KnowledgeSkillListItemResponseSchema = {
+    /**
+     * Node Id
+     */
+    node_id: number;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Parent Id
+     */
+    parent_id: number | null;
+    /**
+     * Path
+     */
+    path: string;
+    /**
+     * Description
+     *
+     * From the published version, or from the latest version when the skill has never been published.
+     */
+    description: string;
+    /**
+     * Tags
+     */
+    tags: Array<string>;
+    /**
+     * Published Version Id
+     *
+     * Null while the skill has never been published.
+     */
+    published_version_id: number | null;
+    /**
+     * Draft Version Id
+     *
+     * The open draft, if unpublished changes are waiting.
+     */
+    draft_version_id: number | null;
+};
+
+/**
+ * KnowledgeSkillListResponseSchema
+ *
+ * A page of the organisation's skills.
+ */
+export type KnowledgeSkillListResponseSchema = {
+    /**
+     * Data
+     */
+    data: Array<KnowledgeSkillListItemResponseSchema>;
+    /**
+     * Total Count
+     */
+    total_count: number;
+};
+
+/**
+ * KnowledgeSkillResponseSchema
+ *
+ * A skill's full view: the node plus one version's content.
+ */
+export type KnowledgeSkillResponseSchema = {
+    /**
+     * Id
+     */
+    id: number | null;
+    /**
+     * Organisation Id
+     */
+    organisation_id: number;
+    /**
+     * Name
+     *
+     * The identifier agents activate the skill by.
+     */
+    name: string;
+    /**
+     * Slug
+     */
+    slug: string | null;
+    /**
+     * Parent Id
+     */
+    parent_id: number | null;
+    /**
+     * Path
+     */
+    path: string | null;
+    /**
+     * Description
+     *
+     * What the skill does and when to use it: the only text an agent reads before deciding to activate the skill. Required to publish.
+     */
+    description: string;
+    /**
+     * Tags
+     */
+    tags: Array<string>;
+    /**
+     * Instructions
+     *
+     * The Markdown instructions an agent follows once it activates the skill. Required to publish. Link a file attached to the skill as `attachment:<id>`, e.g. `[Template](attachment:<id>)`; an agent reads the attachments the published instructions link.
+     */
+    instructions: string;
+    /**
+     * Version Id
+     *
+     * The version whose content is shown.
+     */
+    version_id: number | null;
+    /**
+     * Version Number
+     */
+    version_number: number;
+    /**
+     * Status of the version shown.
+     */
+    status: VersionStatus;
+    /**
+     * Published Version Id
+     *
+     * The version agents are served; null until first published.
+     */
+    published_version_id: number | null;
+    /**
+     * Draft Version Id
+     *
+     * The open draft, if unpublished changes are waiting.
+     */
+    draft_version_id: number | null;
+    /**
+     * Attachments
+     *
+     * Every file attached to the skill, oldest first, with signed URLs. Not versioned: a version uses the ones its instructions link.
+     */
+    attachments?: Array<KnowledgeDocumentAttachmentResponseSchema>;
+    created_by?: KnowledgeNodeUserSchema | null;
+    updated_by?: KnowledgeNodeUserSchema | null;
+    /**
+     * Created At
+     */
+    created_at?: string | null;
+    /**
+     * Updated At
+     */
+    updated_at?: string | null;
+};
+
+/**
+ * KnowledgeSkillTemplateResponseSchema
+ *
+ * The starting content offered to the author of a new skill.
+ */
+export type KnowledgeSkillTemplateResponseSchema = {
+    /**
+     * Instructions
+     *
+     * Markdown outline a skill created without instructions starts from. Guidance for the author, not a required format: any section can be dropped.
+     */
+    instructions: string;
+};
+
+/**
+ * KnowledgeSkillVersionListItemResponseSchema
+ *
+ * One row of a skill's version history (no instructions).
+ */
+export type KnowledgeSkillVersionListItemResponseSchema = {
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Version Number
+     */
+    version_number: number;
+    status: VersionStatus;
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Tags
+     */
+    tags: Array<string>;
+    /**
+     * Published At
+     */
+    published_at?: string | null;
+    created_by?: KnowledgeNodeUserSchema | null;
+    /**
+     * Created At
+     */
+    created_at?: string | null;
+    /**
+     * Updated At
+     */
+    updated_at?: string | null;
+};
+
+/**
+ * KnowledgeSkillVersionListResponseSchema
+ *
+ * A skill's version history, newest first.
+ */
+export type KnowledgeSkillVersionListResponseSchema = {
+    /**
+     * Data
+     */
+    data: Array<KnowledgeSkillVersionListItemResponseSchema>;
+    /**
+     * Total Count
+     */
+    total_count: number;
+    /**
+     * Published Version Id
+     *
+     * The version agents are served; null until first published.
+     */
+    published_version_id: number | null;
+};
+
+/**
+ * KnowledgeSkillVersionResponseSchema
+ *
+ * One version of a skill, with its full content.
+ */
+export type KnowledgeSkillVersionResponseSchema = {
+    /**
+     * Id
+     */
+    id: number | null;
+    /**
+     * Node Id
+     */
+    node_id: number;
+    /**
+     * Version Number
+     */
+    version_number: number;
+    status: VersionStatus;
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Tags
+     */
+    tags: Array<string>;
+    /**
+     * Instructions
+     */
+    instructions: string;
+    /**
+     * Published At
+     *
+     * When the version last went live.
+     */
+    published_at?: string | null;
+    /**
+     * Attachments
+     *
+     * Every file attached to the skill, oldest first, with signed URLs. Not versioned: a version uses the ones its instructions link.
+     */
+    attachments?: Array<KnowledgeDocumentAttachmentResponseSchema>;
+    created_by?: KnowledgeNodeUserSchema | null;
+    updated_by?: KnowledgeNodeUserSchema | null;
+    /**
+     * Created At
+     */
+    created_at?: string | null;
+    /**
+     * Updated At
+     */
+    updated_at?: string | null;
+};
+
+/**
  * LastExecutionSchema
  *
  * The most recent execution in a given status.
@@ -3433,6 +4435,32 @@ export type MessageListResponseSchema = {
 };
 
 /**
+ * MessageMCPServerSchema
+ *
+ * The MCP server that answered a tool call, as it was at the time.
+ */
+export type MessageMcpServerSchema = {
+    /**
+     * Id
+     *
+     * MCP server ID. May no longer resolve
+     */
+    id: number | null;
+    /**
+     * Name
+     *
+     * The server's name at the time
+     */
+    name: string | null;
+    /**
+     * Icon Url
+     *
+     * The server's icon at the time: the one it reports about itself, else its catalog entry's. Null when it had neither, and for a call recorded before icons were kept
+     */
+    icon_url: string | null;
+};
+
+/**
  * MetricBlock
  */
 export type MetricBlock = {
@@ -3492,10 +4520,10 @@ export type NextScheduledExecutionSchema = {
  *
  * The node-type discriminator — the single extension point for new types.
  *
- * Only the local types exist today (`folder`, `document`); the CTI design
- * keeps adding types additive.
+ * The CTI design keeps adding types additive: each type has its own detail
+ * table next to `knowledge_node`.
  */
-export type NodeType = 'folder' | 'document';
+export type NodeType = 'folder' | 'document' | 'skill';
 
 /**
  * PieChartBlock
@@ -3964,6 +4992,21 @@ export type SendMessageResponseSchema = {
 };
 
 /**
+ * SkillScope
+ *
+ * Which knowledge-base skills an agent may load at run time.
+ *
+ * The default is `NONE` (no skills): skills are a deliberate opt-in. `ALL`
+ * and `BRANCH` discover the organisation's published skills (all of them, or
+ * those under the chosen folders), so a skill published there later becomes
+ * available without editing the agent. `EXPLICIT` uses exactly the chosen
+ * skills. Independent of `KnowledgeBaseScope`: reading documents and following
+ * skills are separate grants. Enforcement branches on the named value, never
+ * on whether some ids happen to be set.
+ */
+export type SkillScope = 'none' | 'all' | 'branch' | 'explicit';
+
+/**
  * SortDirection
  *
  * Ascending or descending order for a sorted listing.
@@ -3983,6 +5026,18 @@ export type SortDirection = 'asc' | 'desc';
  * place, next to each other, where they can be compared.
  */
 export type SpendComparisonBasis = 'PREVIOUS_MONTH' | 'PRECEDING_PERIOD';
+
+/**
+ * StripeWebhookResponseSchema
+ *
+ * The event was received and applied (or ignored, if unhandled/stale).
+ */
+export type StripeWebhookResponseSchema = {
+    /**
+     * Received
+     */
+    received?: boolean;
+};
 
 /**
  * SubAgentLinkResponseSchema
@@ -4070,25 +5125,24 @@ export type TopTriggerSchema = {
 };
 
 /**
- * TriggerCategoryListResponseSchema
+ * TraceStepStatus
  *
- * Pydantic schema for the trigger category list response.
+ * Where one step of a run stands.
  */
-export type TriggerCategoryListResponseSchema = {
-    /**
-     * Categories
-     */
-    categories: Array<TriggerCategoryResponseSchema>;
-    /**
-     * Total Count
-     */
-    total_count: number;
-};
+export type TraceStepStatus = 'running' | 'completed' | 'failed' | 'interrupted' | 'unknown';
+
+/**
+ * TraceStepType
+ *
+ * What one step of a run was.
+ */
+export type TraceStepType =
+    'input' | 'model_call' | 'response' | 'summary' | 'tool_call' | 'delegation' | 'skill_load' | 'skill_attachment';
 
 /**
  * TriggerCategoryResponseSchema
  *
- * Pydantic schema for a trigger category list item.
+ * Pydantic schema for a trigger category.
  */
 export type TriggerCategoryResponseSchema = {
     /**
@@ -4254,6 +5308,48 @@ export type TriggerResponseSchema = {
 };
 
 /**
+ * TriggerSourceListItemResponseSchema
+ *
+ * A trigger source with the categories of the definitions it offers.
+ */
+export type TriggerSourceListItemResponseSchema = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Icon Url
+     */
+    icon_url: string | null;
+    /**
+     * Categories
+     *
+     * Categories of the source's definitions, sorted by label
+     */
+    categories: Array<TriggerCategoryResponseSchema>;
+};
+
+/**
+ * TriggerSourceListResponseSchema
+ *
+ * Pydantic schema for the trigger source list response.
+ */
+export type TriggerSourceListResponseSchema = {
+    /**
+     * Data
+     */
+    data: Array<TriggerSourceListItemResponseSchema>;
+    /**
+     * Total Count
+     */
+    total_count: number;
+};
+
+/**
  * TriggerType
  *
  * Coarse bucket a snapshotted `trigger_definition_id` maps to.
@@ -4262,7 +5358,7 @@ export type TriggerResponseSchema = {
  * bucket to SCHEDULER — this is "how was it started", not "which specific
  * trigger fired" (see `top_triggers_by_execution_count` for the latter).
  */
-export type TriggerType = 'MANUAL' | 'SCHEDULER' | 'WEBHOOK' | 'REMOTE' | 'UNKNOWN';
+export type TriggerType = 'MANUAL' | 'SCHEDULER' | 'WEBHOOK' | 'REMOTE' | 'PLATFORM' | 'UNKNOWN';
 
 /**
  * TriggerTypeExecutionCountSchema
@@ -4374,6 +5470,22 @@ export type UpdateAgentPayloadSchema = {
      */
     knowledge_base_node_ids?: Array<number>;
     /**
+     * Which knowledge-base skills the agent may load at run time: 'none' (no skills), 'all' (every published skill of the organisation), 'branch' (every published skill under the `skill_branch_node_ids` folders) or 'explicit' (exactly the `skill_node_ids` skills). 'all' and 'branch' pick up skills published later; at most 20 skills, first by name, are offered per run. Independent of `knowledge_base_scope`. Unlike most fields, omitting it and `skill_node_ids` keeps the agent's current skills; when sent, the ids for that scope are required with it. An 'all' or 'branch' agent only changes its skills when `skill_scope` is sent: `skill_node_ids` alone is then ignored, since it can only echo the skills the agent found.
+     */
+    skill_scope?: SkillScope;
+    /**
+     * Skill Node Ids
+     *
+     * Knowledge-base skills the agent may use, by node id, when `skill_scope` is 'explicit'. Each must be a published skill of the organisation; at most 20. When `skill_scope` is omitted, a non-empty list means 'explicit' and an empty one 'none'. Send an empty list without a `skill_scope` to detach every skill.
+     */
+    skill_node_ids?: Array<number>;
+    /**
+     * Skill Branch Node Ids
+     *
+     * Folder node ids whose published skills, at any depth, the agent may use. Required (one or more) when `skill_scope` is 'branch'; must be omitted otherwise.
+     */
+    skill_branch_node_ids?: Array<number>;
+    /**
      * Metrics this agent is evaluated against, with per-metric thresholds and weights.
      */
     eval_config?: EvalConfigSchema | null;
@@ -4442,6 +5554,12 @@ export type UpdateAgentResponseSchema = {
      */
     can_be_subagent: boolean;
     /**
+     * Is Bookmarked
+     *
+     * Whether the current user bookmarked the agent. Bookmarks are personal and list the agent first for that user.
+     */
+    is_bookmarked: boolean;
+    /**
      * Agent budget in credits. Always present; an uncapped budget is the scope 'unlimited'.
      */
     budget: BudgetSchema;
@@ -4495,6 +5613,28 @@ export type UpdateAgentResponseSchema = {
      * Folder nodes the agent's knowledge-base access is confined to. Non-empty only when scope is 'branch'.
      */
     knowledge_base_node_ids?: Array<number>;
+    /**
+     * Which knowledge-base skills the agent may load at run time: 'none' (no skills), 'all' (every published skill of the organisation), 'branch' (every published skill under the `skill_branch_node_ids` folders) or 'explicit' (exactly the `skill_node_ids` skills). 'all' and 'branch' pick up skills published later; at most 20 skills, first by name, are offered per run. Independent of `knowledge_base_scope`.
+     */
+    skill_scope?: SkillScope;
+    /**
+     * Skill Branch Node Ids
+     *
+     * Folder nodes whose published skills the agent may use. Non-empty only when `skill_scope` is 'branch'.
+     */
+    skill_branch_node_ids?: Array<number>;
+    /**
+     * Skills
+     *
+     * The knowledge-base skills the agent may load, ordered by name, with the published description the agent is served. For 'explicit', the chosen skills: send their `node_id`s as `skill_node_ids` to change them. For 'all' and 'branch', the skills the agent finds right now, exactly as a run would offer them (at most 20); this changes as skills are published or deleted. Empty for 'none'.
+     */
+    skills?: Array<AgentSkillResponseSchema>;
+    /**
+     * Skills Truncated
+     *
+     * True when 'all' or 'branch' finds more skills than an agent is offered, so some published skills are left out of `skills` and of the agent's runs. Narrow the branch, or choose skills explicitly, to control which ones it gets.
+     */
+    skills_truncated?: boolean;
     /**
      * Metrics this agent is evaluated against, with per-metric thresholds and weights.
      */
@@ -4611,6 +5751,34 @@ export type UpdateNodePayloadSchema = {
 };
 
 /**
+ * UpdateSkillDraftPayloadSchema
+ *
+ * Request schema for replacing a skill's draft content.
+ *
+ * PUT semantics: every field is replaced, and an omitted field is cleared.
+ */
+export type UpdateSkillDraftPayloadSchema = {
+    /**
+     * Description
+     *
+     * What the skill does and when to use it: the only text an agent reads before deciding to activate the skill. Required to publish.
+     */
+    description?: string;
+    /**
+     * Tags
+     *
+     * Labels for finding the skill; trimmed, lowercased and de-duplicated, then at most 20. Each is letters, digits and single hyphens.
+     */
+    tags?: Array<string>;
+    /**
+     * Instructions
+     *
+     * The Markdown instructions an agent follows once it activates the skill. Required to publish. Link a file attached to the skill as `attachment:<id>`, e.g. `[Template](attachment:<id>)`; an agent reads the attachments the published instructions link.
+     */
+    instructions?: string;
+};
+
+/**
  * UpdateTriggerPayloadSchema
  *
  * Request body for updating a trigger.
@@ -4691,6 +5859,10 @@ export type UserMeResponseSchema = {
      */
     full_name?: string | null;
     /**
+     * Where the user's identity is managed: local for an account managed by this platform, keycloak for one linked to Keycloak
+     */
+    identity_source: IdentitySource;
+    /**
      * Organisation Id
      *
      * Organisation ID
@@ -4756,10 +5928,6 @@ export type UserUpdateMeRequestSchema = {
      */
     full_name?: string | null;
     /**
-     * Email
-     */
-    email?: string | null;
-    /**
      * Job Position
      */
     job_position?: string | null;
@@ -4795,6 +5963,34 @@ export type UserUpdatePasswordRequestSchema = {
      * New Password
      */
     new_password: string;
+};
+
+/**
+ * ValidationError
+ */
+export type ValidationError = {
+    /**
+     * Location
+     */
+    loc: Array<string | number>;
+    /**
+     * Message
+     */
+    msg: string;
+    /**
+     * Error Type
+     */
+    type: string;
+    /**
+     * Input
+     */
+    input?: unknown;
+    /**
+     * Context
+     */
+    ctx?: {
+        [key: string]: unknown;
+    };
 };
 
 /**
@@ -4868,6 +6064,10 @@ export type AppApiRoutesMessageMessageMessageResponseSchema = {
      */
     tool_status?: ToolCallStatus | null;
     /**
+     * The MCP server that answered, on a tool result. Null on every other message, for a tool no MCP server serves, such as a sub-agent, and for calls recorded before the server was
+     */
+    mcp_server: MessageMcpServerSchema | null;
+    /**
      * Created At
      */
     created_at: string;
@@ -4884,4161 +6084,3 @@ export type AppApiRoutesSchemasMessageResponseSchema = {
      */
     message: string;
 };
-
-export type LoginLoginData = {
-    body: BodyLoginLogin;
-    path?: never;
-    query?: never;
-    url: '/api/v1/login/access-token';
-};
-
-export type LoginLoginErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-};
-
-export type LoginLoginResponses = {
-    /**
-     * Successful Response
-     */
-    200: AccessTokenResponseSchema;
-};
-
-export type LoginLoginResponse = LoginLoginResponses[keyof LoginLoginResponses];
-
-export type LoginRefreshTokenData = {
-    body: RefreshTokenRequestSchema;
-    path?: never;
-    query?: never;
-    url: '/api/v1/login/refresh-token';
-};
-
-export type LoginRefreshTokenErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-};
-
-export type LoginRefreshTokenResponses = {
-    /**
-     * Successful Response
-     */
-    200: AccessTokenResponseSchema;
-};
-
-export type LoginRefreshTokenResponse = LoginRefreshTokenResponses[keyof LoginRefreshTokenResponses];
-
-export type LoginLogoutData = {
-    body: RefreshTokenRequestSchema;
-    path?: never;
-    query?: never;
-    url: '/api/v1/logout';
-};
-
-export type LoginLogoutErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-};
-
-export type LoginLogoutResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type LoginLogoutResponse = LoginLogoutResponses[keyof LoginLogoutResponses];
-
-export type LoginLogoutAllData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/v1/logout/all';
-};
-
-export type LoginLogoutAllErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-};
-
-export type LoginLogoutAllResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type LoginLogoutAllResponse = LoginLogoutAllResponses[keyof LoginLogoutAllResponses];
-
-export type UsersReadUserMeData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/v1/users/me';
-};
-
-export type UsersReadUserMeErrors = {
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-};
-
-export type UsersReadUserMeResponses = {
-    /**
-     * Successful Response
-     */
-    200: UserMeResponseSchema;
-};
-
-export type UsersReadUserMeResponse = UsersReadUserMeResponses[keyof UsersReadUserMeResponses];
-
-export type UsersUpdateUserMeData = {
-    body: UserUpdateMeRequestSchema;
-    path?: never;
-    query?: never;
-    url: '/api/v1/users/me';
-};
-
-export type UsersUpdateUserMeErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-};
-
-export type UsersUpdateUserMeResponses = {
-    /**
-     * Successful Response
-     */
-    200: UserMeResponseSchema;
-};
-
-export type UsersUpdateUserMeResponse = UsersUpdateUserMeResponses[keyof UsersUpdateUserMeResponses];
-
-export type UsersUpdatePasswordMeData = {
-    body: UserUpdatePasswordRequestSchema;
-    path?: never;
-    query?: never;
-    url: '/api/v1/users/me/password';
-};
-
-export type UsersUpdatePasswordMeErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-};
-
-export type UsersUpdatePasswordMeResponses = {
-    /**
-     * Successful Response
-     */
-    200: AppApiRoutesSchemasMessageResponseSchema;
-};
-
-export type UsersUpdatePasswordMeResponse = UsersUpdatePasswordMeResponses[keyof UsersUpdatePasswordMeResponses];
-
-export type UsersDeleteAvatarMeData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/v1/users/me/avatar';
-};
-
-export type UsersDeleteAvatarMeErrors = {
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-};
-
-export type UsersDeleteAvatarMeResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type UsersDeleteAvatarMeResponse = UsersDeleteAvatarMeResponses[keyof UsersDeleteAvatarMeResponses];
-
-export type UsersUploadAvatarMeData = {
-    body: BodyUsersUploadAvatarMe;
-    path?: never;
-    query?: never;
-    url: '/api/v1/users/me/avatar';
-};
-
-export type UsersUploadAvatarMeErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Avatar exceeds the maximum allowed size
-     */
-    413: unknown;
-    /**
-     * Avatar media type is not supported
-     */
-    415: unknown;
-};
-
-export type UsersUploadAvatarMeResponses = {
-    /**
-     * Successful Response
-     */
-    200: UserMeResponseSchema;
-};
-
-export type UsersUploadAvatarMeResponse = UsersUploadAvatarMeResponses[keyof UsersUploadAvatarMeResponses];
-
-export type WebhooksReceiveRemoteSourceWebhookData = {
-    body?: never;
-    path: {
-        /**
-         * Token
-         */
-        token: string;
-    };
-    query?: never;
-    url: '/api/v1/webhooks/sources/{token}';
-};
-
-export type WebhooksReceiveRemoteSourceWebhookErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-    /**
-     * A trigger failed to handle a delivery that carries an id; retry. Triggers that handled it already are not run again. A delivery without an id is refused this way only if no trigger started an execution: a retry could not be told apart from a new event. A trigger that cannot handle any delivery (e.g. its agent was deleted) is recorded in its delivery log and never refuses one.
-     */
-    500: unknown;
-    /**
-     * A trigger is over its rate limit or still handling the same delivery; retry after the Retry-After header's seconds. As for 500, a delivery without an id is refused this way only if no trigger started an execution.
-     */
-    503: unknown;
-};
-
-export type WebhooksReceiveRemoteSourceWebhookResponses = {
-    /**
-     * Successful Response
-     */
-    202: RemoteSourceWebhookResponseSchema;
-};
-
-export type WebhooksReceiveRemoteSourceWebhookResponse =
-    WebhooksReceiveRemoteSourceWebhookResponses[keyof WebhooksReceiveRemoteSourceWebhookResponses];
-
-export type WebhooksReceiveWebhookData = {
-    /**
-     * Agent Args
-     *
-     * JSON payload forwarded to the agent as execution arguments.
-     */
-    body?: {
-        [key: string]: unknown;
-    } | null;
-    path: {
-        /**
-         * Token
-         */
-        token: string;
-    };
-    query?: never;
-    url: '/api/v1/webhooks/{token}';
-};
-
-export type WebhooksReceiveWebhookErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-    /**
-     * Webhook call is already being processed
-     */
-    409: unknown;
-    /**
-     * Rate limit exceeded; retry after the time given in Retry-After.
-     */
-    429: unknown;
-    /**
-     * A request with the same idempotency key is still being processed; retry after the Retry-After header's seconds
-     */
-    503: unknown;
-};
-
-export type WebhooksReceiveWebhookResponses = {
-    /**
-     * Successful Response
-     */
-    202: WebhookResponseSchema;
-};
-
-export type WebhooksReceiveWebhookResponse = WebhooksReceiveWebhookResponses[keyof WebhooksReceiveWebhookResponses];
-
-export type AgentsListAgentsData = {
-    body?: never;
-    path?: never;
-    query?: {
-        /**
-         * Skip
-         *
-         * Number of items to skip
-         */
-        skip?: number;
-        /**
-         * Limit
-         *
-         * Maximum number of items to return
-         */
-        limit?: number;
-        /**
-         * Search
-         *
-         * Search agents by name (case-insensitive substring match). Must be 3–128 characters.
-         */
-        search?: string | null;
-        /**
-         * Status
-         *
-         * Filter agents by status (`enabled` or `disabled`).
-         */
-        status?: 'enabled' | 'disabled' | null;
-    };
-    url: '/api/v1/agents/';
-};
-
-export type AgentsListAgentsErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-};
-
-export type AgentsListAgentsResponses = {
-    /**
-     * Successful Response
-     */
-    200: AgentListResponseSchema;
-};
-
-export type AgentsListAgentsResponse = AgentsListAgentsResponses[keyof AgentsListAgentsResponses];
-
-export type AgentsCreateAgentData = {
-    body: CreateAgentPayloadSchema;
-    path?: never;
-    query?: never;
-    url: '/api/v1/agents/';
-};
-
-export type AgentsCreateAgentErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-};
-
-export type AgentsCreateAgentResponses = {
-    /**
-     * Successful Response
-     */
-    201: CreateAgentResponseSchema;
-};
-
-export type AgentsCreateAgentResponse = AgentsCreateAgentResponses[keyof AgentsCreateAgentResponses];
-
-export type AgentsListContextWindowStrategiesData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/v1/agents/context-window-strategies';
-};
-
-export type AgentsListContextWindowStrategiesErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-};
-
-export type AgentsListContextWindowStrategiesResponses = {
-    /**
-     * Successful Response
-     */
-    200: ContextWindowStrategyListResponseSchema;
-};
-
-export type AgentsListContextWindowStrategiesResponse =
-    AgentsListContextWindowStrategiesResponses[keyof AgentsListContextWindowStrategiesResponses];
-
-export type AgentsDeleteAgentData = {
-    body?: never;
-    path: {
-        /**
-         * Agent Id
-         */
-        agent_id: number;
-    };
-    query?: never;
-    url: '/api/v1/agents/{agent_id}';
-};
-
-export type AgentsDeleteAgentErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * A 3rd-party system could not be reached; retry later
-     */
-    502: unknown;
-};
-
-export type AgentsDeleteAgentResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type AgentsDeleteAgentResponse = AgentsDeleteAgentResponses[keyof AgentsDeleteAgentResponses];
-
-export type AgentsGetAgentData = {
-    body?: never;
-    path: {
-        /**
-         * Agent Id
-         */
-        agent_id: number;
-    };
-    query?: never;
-    url: '/api/v1/agents/{agent_id}';
-};
-
-export type AgentsGetAgentErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type AgentsGetAgentResponses = {
-    /**
-     * Successful Response
-     */
-    200: AgentDetailResponseSchema;
-};
-
-export type AgentsGetAgentResponse = AgentsGetAgentResponses[keyof AgentsGetAgentResponses];
-
-export type AgentsUpdateAgentData = {
-    body: UpdateAgentPayloadSchema;
-    path: {
-        /**
-         * Agent Id
-         */
-        agent_id: number;
-    };
-    query?: never;
-    url: '/api/v1/agents/{agent_id}';
-};
-
-export type AgentsUpdateAgentErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type AgentsUpdateAgentResponses = {
-    /**
-     * Successful Response
-     */
-    200: UpdateAgentResponseSchema;
-};
-
-export type AgentsUpdateAgentResponse = AgentsUpdateAgentResponses[keyof AgentsUpdateAgentResponses];
-
-export type AgentsUnlinkMcpServerData = {
-    body?: never;
-    path: {
-        /**
-         * Agent Id
-         */
-        agent_id: number;
-        /**
-         * Server Id
-         */
-        server_id: number;
-    };
-    query?: never;
-    url: '/api/v1/agents/{agent_id}/mcp-servers/{server_id}';
-};
-
-export type AgentsUnlinkMcpServerErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type AgentsUnlinkMcpServerResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type AgentsUnlinkMcpServerResponse = AgentsUnlinkMcpServerResponses[keyof AgentsUnlinkMcpServerResponses];
-
-export type AgentsLinkMcpServerData = {
-    body: LinkMcpServerPayloadSchema;
-    path: {
-        /**
-         * Agent Id
-         */
-        agent_id: number;
-        /**
-         * Server Id
-         */
-        server_id: number;
-    };
-    query?: never;
-    url: '/api/v1/agents/{agent_id}/mcp-servers/{server_id}';
-};
-
-export type AgentsLinkMcpServerErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type AgentsLinkMcpServerResponses = {
-    /**
-     * Successful Response
-     */
-    200: AgentMcpServerLinkResponseSchema;
-};
-
-export type AgentsLinkMcpServerResponse = AgentsLinkMcpServerResponses[keyof AgentsLinkMcpServerResponses];
-
-export type AgentsGetMcpServerLinksData = {
-    body?: never;
-    path: {
-        /**
-         * Agent Id
-         */
-        agent_id: number;
-    };
-    query?: never;
-    url: '/api/v1/agents/{agent_id}/mcp-servers';
-};
-
-export type AgentsGetMcpServerLinksErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type AgentsGetMcpServerLinksResponses = {
-    /**
-     * Successful Response
-     */
-    200: AgentMcpServerLinksResponseSchema;
-};
-
-export type AgentsGetMcpServerLinksResponse = AgentsGetMcpServerLinksResponses[keyof AgentsGetMcpServerLinksResponses];
-
-export type AgentsUnlinkSubAgentData = {
-    body?: never;
-    path: {
-        /**
-         * Agent Id
-         */
-        agent_id: number;
-        /**
-         * Sub Agent Id
-         */
-        sub_agent_id: number;
-    };
-    query?: never;
-    url: '/api/v1/agents/{agent_id}/sub-agents/{sub_agent_id}';
-};
-
-export type AgentsUnlinkSubAgentErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type AgentsUnlinkSubAgentResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type AgentsUnlinkSubAgentResponse = AgentsUnlinkSubAgentResponses[keyof AgentsUnlinkSubAgentResponses];
-
-export type AgentsLinkSubAgentData = {
-    body?: never;
-    path: {
-        /**
-         * Agent Id
-         */
-        agent_id: number;
-        /**
-         * Sub Agent Id
-         */
-        sub_agent_id: number;
-    };
-    query?: never;
-    url: '/api/v1/agents/{agent_id}/sub-agents/{sub_agent_id}';
-};
-
-export type AgentsLinkSubAgentErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type AgentsLinkSubAgentResponses = {
-    /**
-     * Successful Response
-     */
-    200: SubAgentLinkResponseSchema;
-};
-
-export type AgentsLinkSubAgentResponse = AgentsLinkSubAgentResponses[keyof AgentsLinkSubAgentResponses];
-
-export type AgentsGetSubAgentLinksData = {
-    body?: never;
-    path: {
-        /**
-         * Agent Id
-         */
-        agent_id: number;
-    };
-    query?: never;
-    url: '/api/v1/agents/{agent_id}/sub-agents';
-};
-
-export type AgentsGetSubAgentLinksErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type AgentsGetSubAgentLinksResponses = {
-    /**
-     * Successful Response
-     */
-    200: SubAgentLinksResponseSchema;
-};
-
-export type AgentsGetSubAgentLinksResponse = AgentsGetSubAgentLinksResponses[keyof AgentsGetSubAgentLinksResponses];
-
-export type AgentsGetAgentUsageData = {
-    body?: never;
-    path: {
-        /**
-         * Agent Id
-         */
-        agent_id: number;
-    };
-    query?: {
-        /**
-         * Group
-         *
-         * Time grouping granularity. If omitted, all data is aggregated into a single total.
-         */
-        group?: UsageGrouping | null;
-        /**
-         * Daterange
-         *
-         * Date range as 'start,end' (ISO 8601 dates). Either part can be omitted, e.g. '2024-01-01,2024-12-31', '2024-01-01,' or ',2024-12-31'. A single date without a comma (e.g. '2024-01-01') is also accepted and sets date_from with an open-ended date_to.
-         */
-        daterange?: string | null;
-    };
-    url: '/api/v1/agents/{agent_id}/usage';
-};
-
-export type AgentsGetAgentUsageErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type AgentsGetAgentUsageResponses = {
-    /**
-     * Successful Response
-     */
-    200: AgentUsageAggregateResponseSchema;
-};
-
-export type AgentsGetAgentUsageResponse = AgentsGetAgentUsageResponses[keyof AgentsGetAgentUsageResponses];
-
-export type AgentsGetAgentImpactMetricsData = {
-    body?: never;
-    path: {
-        /**
-         * Agent Id
-         */
-        agent_id: number;
-    };
-    query?: {
-        /**
-         * Group
-         *
-         * Time grouping granularity. If omitted, all data is aggregated into a single total.
-         */
-        group?: UsageGrouping | null;
-        /**
-         * User Id
-         *
-         * Restrict to executions triggered by this user. Defaults to all users in the organisation.
-         */
-        user_id?: string | null;
-        /**
-         * Daterange
-         *
-         * Date range as 'start,end' (ISO 8601 dates). Either part can be omitted, e.g. '2024-01-01,2024-12-31', '2024-01-01,' or ',2024-12-31'. A single date without a comma (e.g. '2024-01-01') is also accepted and sets date_from with an open-ended date_to.
-         */
-        daterange?: string | null;
-    };
-    url: '/api/v1/agents/{agent_id}/impact-metrics';
-};
-
-export type AgentsGetAgentImpactMetricsErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type AgentsGetAgentImpactMetricsResponses = {
-    /**
-     * Successful Response
-     */
-    200: AgentImpactMetricAggregateResponseSchema;
-};
-
-export type AgentsGetAgentImpactMetricsResponse = AgentsGetAgentImpactMetricsResponses[keyof AgentsGetAgentImpactMetricsResponses];
-
-export type AgentsGetAgentExecutionDurationSummaryData = {
-    body?: never;
-    path: {
-        /**
-         * Agent Id
-         */
-        agent_id: number;
-    };
-    query?: {
-        /**
-         * Daterange
-         *
-         * Date range as 'start,end' (ISO 8601 dates). Either part can be omitted, e.g. '2024-01-01,2024-12-31', '2024-01-01,' or ',2024-12-31'. A single date without a comma (e.g. '2024-01-01') is also accepted and sets date_from with an open-ended date_to.
-         */
-        daterange?: string | null;
-    };
-    url: '/api/v1/agents/{agent_id}/executions/duration-summary';
-};
-
-export type AgentsGetAgentExecutionDurationSummaryErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type AgentsGetAgentExecutionDurationSummaryResponses = {
-    /**
-     * Successful Response
-     */
-    200: AgentExecutionDurationSummaryResponseSchema;
-};
-
-export type AgentsGetAgentExecutionDurationSummaryResponse =
-    AgentsGetAgentExecutionDurationSummaryResponses[keyof AgentsGetAgentExecutionDurationSummaryResponses];
-
-export type AgentsGetAgentCostForecastData = {
-    body?: never;
-    path: {
-        /**
-         * Agent Id
-         */
-        agent_id: number;
-    };
-    query?: {
-        /**
-         * Forecast algorithm. SEASONALITY (default) uses 6 months of historical patterns; LINEAR extrapolates the current daily average.
-         */
-        method?: ForecastMethod;
-    };
-    url: '/api/v1/agents/{agent_id}/usage/forecast';
-};
-
-export type AgentsGetAgentCostForecastErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type AgentsGetAgentCostForecastResponses = {
-    /**
-     * Successful Response
-     */
-    200: AgentCostForecastResponseSchema;
-};
-
-export type AgentsGetAgentCostForecastResponse = AgentsGetAgentCostForecastResponses[keyof AgentsGetAgentCostForecastResponses];
-
-export type AgentsGetAgentStatusDistributionData = {
-    body?: never;
-    path: {
-        /**
-         * Agent Id
-         */
-        agent_id: number;
-    };
-    query?: {
-        /**
-         * Organisation Id
-         *
-         * Organisation ID. Defaults to the caller's own organisation. Superusers may specify any organisation.
-         */
-        organisation_id?: number | null;
-        /**
-         * Group
-         *
-         * Time grouping granularity (DAY, MONTH, YEAR, or TOTAL). Defaults to DAY if omitted. TOTAL collapses all results into a single row with period='total'.
-         */
-        group?: UsageGrouping | null;
-        /**
-         * Daterange
-         *
-         * Date range as 'start,end' (ISO 8601 dates). Either part can be omitted, e.g. '2024-01-01,2024-12-31', '2024-01-01,' or ',2024-12-31'. A single date without a comma (e.g. '2024-01-01') is also accepted and sets date_from with an open-ended date_to.
-         */
-        daterange?: string | null;
-    };
-    url: '/api/v1/agents/{agent_id}/status';
-};
-
-export type AgentsGetAgentStatusDistributionErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type AgentsGetAgentStatusDistributionResponses = {
-    /**
-     * Successful Response
-     */
-    200: ExecutionStatusDistributionResponseSchema;
-};
-
-export type AgentsGetAgentStatusDistributionResponse =
-    AgentsGetAgentStatusDistributionResponses[keyof AgentsGetAgentStatusDistributionResponses];
-
-export type AgentsGetAgentExecutionsOverviewData = {
-    body?: never;
-    path: {
-        /**
-         * Agent Id
-         */
-        agent_id: number;
-    };
-    query?: never;
-    url: '/api/v1/agents/{agent_id}/executions/overview';
-};
-
-export type AgentsGetAgentExecutionsOverviewErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type AgentsGetAgentExecutionsOverviewResponses = {
-    /**
-     * Successful Response
-     */
-    200: AgentExecutionsOverviewResponseSchema;
-};
-
-export type AgentsGetAgentExecutionsOverviewResponse =
-    AgentsGetAgentExecutionsOverviewResponses[keyof AgentsGetAgentExecutionsOverviewResponses];
-
-export type AgentsGetAgentExecutionsComparisonData = {
-    body?: never;
-    path: {
-        /**
-         * Agent Id
-         */
-        agent_id: number;
-    };
-    query: {
-        /**
-         * What to compare the range against. `PREVIOUS_MONTH` is the whole calendar month before the month the range starts in (month-over-month). `PRECEDING_PERIOD` is the equally long window ending the day before the range starts, for a rolling window.
-         */
-        compare_to?: SpendComparisonBasis;
-        /**
-         * Daterange
-         *
-         * Date range as 'start,end' (ISO 8601 dates). Both ends are required for this endpoint, e.g. '2026-08-01,2026-08-31'; an open-ended range is rejected with 400.
-         */
-        daterange: string;
-    };
-    url: '/api/v1/agents/{agent_id}/executions/comparison';
-};
-
-export type AgentsGetAgentExecutionsComparisonErrors = {
-    /**
-     * Malformed, open-ended, or inverted date range
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type AgentsGetAgentExecutionsComparisonResponses = {
-    /**
-     * Successful Response
-     */
-    200: ExecutionsComparisonResponseSchema;
-};
-
-export type AgentsGetAgentExecutionsComparisonResponse =
-    AgentsGetAgentExecutionsComparisonResponses[keyof AgentsGetAgentExecutionsComparisonResponses];
-
-export type AgentsGetAgentEvaluationSummaryData = {
-    body?: never;
-    path: {
-        /**
-         * Agent Id
-         */
-        agent_id: number;
-    };
-    query?: {
-        /**
-         * Organisation Id
-         *
-         * Organisation ID. Defaults to the caller's own organisation. Superusers may specify any organisation.
-         */
-        organisation_id?: number | null;
-        /**
-         * Time grouping granularity (DAY, MONTH, YEAR, or TOTAL). Defaults to DAY if omitted.
-         */
-        group?: UsageGrouping;
-        /**
-         * Target Type
-         *
-         * Restrict to one target type (execution, message, or conversation). Defaults to all types combined.
-         */
-        target_type?: EvaluationTargetType | null;
-        /**
-         * Daterange
-         *
-         * Date range as 'start,end' (ISO 8601 dates). Either part can be omitted, e.g. '2024-01-01,2024-12-31', '2024-01-01,' or ',2024-12-31'. A single date without a comma (e.g. '2024-01-01') is also accepted and sets date_from with an open-ended date_to.
-         */
-        daterange?: string | null;
-    };
-    url: '/api/v1/agents/{agent_id}/evaluations';
-};
-
-export type AgentsGetAgentEvaluationSummaryErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type AgentsGetAgentEvaluationSummaryResponses = {
-    /**
-     * Successful Response
-     */
-    200: EvaluationSummaryResponseSchema;
-};
-
-export type AgentsGetAgentEvaluationSummaryResponse =
-    AgentsGetAgentEvaluationSummaryResponses[keyof AgentsGetAgentEvaluationSummaryResponses];
-
-export type AgentsGetAgentEvaluationMetricBreakdownData = {
-    body?: never;
-    path: {
-        /**
-         * Agent Id
-         */
-        agent_id: number;
-    };
-    query?: {
-        /**
-         * Organisation Id
-         *
-         * Organisation ID. Defaults to the caller's own organisation. Superusers may specify any organisation.
-         */
-        organisation_id?: number | null;
-        /**
-         * Time grouping granularity (DAY, MONTH, YEAR, or TOTAL). Defaults to DAY if omitted.
-         */
-        group?: UsageGrouping;
-        /**
-         * Metric Id
-         *
-         * Restrict to one metric_id. Defaults to all configured metrics.
-         */
-        metric_id?: string | null;
-        /**
-         * Target Type
-         *
-         * Restrict to one target type (execution, message, or conversation). Defaults to all types combined.
-         */
-        target_type?: EvaluationTargetType | null;
-        /**
-         * Daterange
-         *
-         * Date range as 'start,end' (ISO 8601 dates). Either part can be omitted, e.g. '2024-01-01,2024-12-31', '2024-01-01,' or ',2024-12-31'. A single date without a comma (e.g. '2024-01-01') is also accepted and sets date_from with an open-ended date_to.
-         */
-        daterange?: string | null;
-    };
-    url: '/api/v1/agents/{agent_id}/evaluations/metrics';
-};
-
-export type AgentsGetAgentEvaluationMetricBreakdownErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type AgentsGetAgentEvaluationMetricBreakdownResponses = {
-    /**
-     * Successful Response
-     */
-    200: EvaluationMetricBreakdownResponseSchema;
-};
-
-export type AgentsGetAgentEvaluationMetricBreakdownResponse =
-    AgentsGetAgentEvaluationMetricBreakdownResponses[keyof AgentsGetAgentEvaluationMetricBreakdownResponses];
-
-export type AgentsListAgentEvaluationTargetsData = {
-    body?: never;
-    path: {
-        /**
-         * Agent Id
-         */
-        agent_id: number;
-    };
-    query?: {
-        /**
-         * Organisation Id
-         *
-         * Organisation ID. Defaults to the caller's own organisation. Superusers may specify any organisation.
-         */
-        organisation_id?: number | null;
-        /**
-         * Target Type
-         *
-         * Restrict to one target type (execution, message, or conversation).
-         */
-        target_type?: EvaluationTargetType | null;
-        /**
-         * Outcome
-         *
-         * Restrict to one outcome (passed, failed, or not_evaluated).
-         */
-        outcome?: EvaluationOutcome | null;
-        /**
-         * Skip
-         *
-         * Number of items to skip
-         */
-        skip?: number;
-        /**
-         * Limit
-         *
-         * Maximum number of items to return
-         */
-        limit?: number;
-        /**
-         * Daterange
-         *
-         * Date range as 'start,end' (ISO 8601 dates). Either part can be omitted, e.g. '2024-01-01,2024-12-31', '2024-01-01,' or ',2024-12-31'. A single date without a comma (e.g. '2024-01-01') is also accepted and sets date_from with an open-ended date_to.
-         */
-        daterange?: string | null;
-    };
-    url: '/api/v1/agents/{agent_id}/evaluations/targets';
-};
-
-export type AgentsListAgentEvaluationTargetsErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type AgentsListAgentEvaluationTargetsResponses = {
-    /**
-     * Successful Response
-     */
-    200: EvaluationTargetListResponseSchema;
-};
-
-export type AgentsListAgentEvaluationTargetsResponse =
-    AgentsListAgentEvaluationTargetsResponses[keyof AgentsListAgentEvaluationTargetsResponses];
-
-export type AgentsGetAgentEvaluationTargetData = {
-    body?: never;
-    path: {
-        /**
-         * Agent Id
-         */
-        agent_id: number;
-        /**
-         * Target Id
-         */
-        target_id: number;
-    };
-    query?: {
-        /**
-         * Organisation Id
-         *
-         * Organisation ID. Defaults to the caller's own organisation. Superusers may specify any organisation.
-         */
-        organisation_id?: number | null;
-    };
-    url: '/api/v1/agents/{agent_id}/evaluations/targets/{target_id}';
-};
-
-export type AgentsGetAgentEvaluationTargetErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type AgentsGetAgentEvaluationTargetResponses = {
-    /**
-     * Successful Response
-     */
-    200: EvaluationTargetDetailResponseSchema;
-};
-
-export type AgentsGetAgentEvaluationTargetResponse = AgentsGetAgentEvaluationTargetResponses[keyof AgentsGetAgentEvaluationTargetResponses];
-
-export type AgentsGetAgentEvaluationMetricProviderCountsData = {
-    body?: never;
-    path: {
-        /**
-         * Agent Id
-         */
-        agent_id: number;
-    };
-    query?: {
-        /**
-         * Organisation Id
-         *
-         * Organisation ID. Defaults to the caller's own organisation. Superusers may specify any organisation.
-         */
-        organisation_id?: number | null;
-        /**
-         * Target Type
-         *
-         * Restrict to one target type (execution, message, or conversation). Defaults to all types combined.
-         */
-        target_type?: EvaluationTargetType | null;
-        /**
-         * Daterange
-         *
-         * Date range as 'start,end' (ISO 8601 dates). Either part can be omitted, e.g. '2024-01-01,2024-12-31', '2024-01-01,' or ',2024-12-31'. A single date without a comma (e.g. '2024-01-01') is also accepted and sets date_from with an open-ended date_to.
-         */
-        daterange?: string | null;
-    };
-    url: '/api/v1/agents/{agent_id}/evaluations/metric-provider-counts';
-};
-
-export type AgentsGetAgentEvaluationMetricProviderCountsErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type AgentsGetAgentEvaluationMetricProviderCountsResponses = {
-    /**
-     * Successful Response
-     */
-    200: ProviderMetricCountListResponseSchema;
-};
-
-export type AgentsGetAgentEvaluationMetricProviderCountsResponse =
-    AgentsGetAgentEvaluationMetricProviderCountsResponses[keyof AgentsGetAgentEvaluationMetricProviderCountsResponses];
-
-export type AgentsGetAgentEvaluationSamplingRateData = {
-    body?: never;
-    path: {
-        /**
-         * Agent Id
-         */
-        agent_id: number;
-    };
-    query?: {
-        /**
-         * Organisation Id
-         *
-         * Organisation ID. Defaults to the caller's own organisation. Superusers may specify any organisation.
-         */
-        organisation_id?: number | null;
-        /**
-         * Daterange
-         *
-         * Date range as 'start,end' (ISO 8601 dates). Either part can be omitted, e.g. '2024-01-01,2024-12-31', '2024-01-01,' or ',2024-12-31'. A single date without a comma (e.g. '2024-01-01') is also accepted and sets date_from with an open-ended date_to.
-         */
-        daterange?: string | null;
-    };
-    url: '/api/v1/agents/{agent_id}/evaluations/sampling-rate';
-};
-
-export type AgentsGetAgentEvaluationSamplingRateErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type AgentsGetAgentEvaluationSamplingRateResponses = {
-    /**
-     * Successful Response
-     */
-    200: EvaluationSamplingRateResponseSchema;
-};
-
-export type AgentsGetAgentEvaluationSamplingRateResponse =
-    AgentsGetAgentEvaluationSamplingRateResponses[keyof AgentsGetAgentEvaluationSamplingRateResponses];
-
-export type ConversationsListConversationsData = {
-    body?: never;
-    path?: never;
-    query?: {
-        /**
-         * Skip
-         *
-         * Number of items to skip
-         */
-        skip?: number;
-        /**
-         * Limit
-         *
-         * Maximum number of items to return
-         */
-        limit?: number;
-        /**
-         * Agent
-         *
-         * Filter conversations by agent ID (optional)
-         */
-        agent?: number | null;
-        /**
-         * Search
-         *
-         * Filter conversations by subject (optional, case-insensitive, partial match)
-         */
-        search?: string | null;
-        /**
-         * Is Bookmarked
-         *
-         * Filter conversations by bookmark state (optional)
-         */
-        is_bookmarked?: boolean | null;
-    };
-    url: '/api/v1/conversations/';
-};
-
-export type ConversationsListConversationsErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-};
-
-export type ConversationsListConversationsResponses = {
-    /**
-     * Successful Response
-     */
-    200: ConversationListResponseSchema;
-};
-
-export type ConversationsListConversationsResponse = ConversationsListConversationsResponses[keyof ConversationsListConversationsResponses];
-
-export type ConversationsCreateConversationData = {
-    body: CreateConversationPayloadSchema;
-    path?: never;
-    query?: never;
-    url: '/api/v1/conversations/';
-};
-
-export type ConversationsCreateConversationErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type ConversationsCreateConversationResponses = {
-    /**
-     * Successful Response
-     */
-    201: ConversationResponseSchema;
-};
-
-export type ConversationsCreateConversationResponse =
-    ConversationsCreateConversationResponses[keyof ConversationsCreateConversationResponses];
-
-export type ConversationsDeleteConversationData = {
-    body?: never;
-    path: {
-        /**
-         * Conversation Id
-         */
-        conversation_id: number;
-    };
-    query?: never;
-    url: '/api/v1/conversations/{conversation_id}';
-};
-
-export type ConversationsDeleteConversationErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-};
-
-export type ConversationsDeleteConversationResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type ConversationsDeleteConversationResponse =
-    ConversationsDeleteConversationResponses[keyof ConversationsDeleteConversationResponses];
-
-export type ConversationsGetConversationData = {
-    body?: never;
-    path: {
-        /**
-         * Conversation Id
-         */
-        conversation_id: number;
-    };
-    query?: never;
-    url: '/api/v1/conversations/{conversation_id}';
-};
-
-export type ConversationsGetConversationErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type ConversationsGetConversationResponses = {
-    /**
-     * Successful Response
-     */
-    200: ConversationResponseSchema;
-};
-
-export type ConversationsGetConversationResponse = ConversationsGetConversationResponses[keyof ConversationsGetConversationResponses];
-
-export type ConversationsUpdateConversationData = {
-    body: UpdateConversationPayloadSchema;
-    path: {
-        /**
-         * Conversation Id
-         */
-        conversation_id: number;
-    };
-    query?: never;
-    url: '/api/v1/conversations/{conversation_id}';
-};
-
-export type ConversationsUpdateConversationErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type ConversationsUpdateConversationResponses = {
-    /**
-     * Successful Response
-     */
-    200: ConversationResponseSchema;
-};
-
-export type ConversationsUpdateConversationResponse =
-    ConversationsUpdateConversationResponses[keyof ConversationsUpdateConversationResponses];
-
-export type ConversationsForkConversationData = {
-    body: ForkConversationPayloadSchema;
-    path: {
-        /**
-         * Conversation Id
-         */
-        conversation_id: number;
-    };
-    query?: never;
-    url: '/api/v1/conversations/{conversation_id}/fork';
-};
-
-export type ConversationsForkConversationErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type ConversationsForkConversationResponses = {
-    /**
-     * Successful Response
-     */
-    201: ConversationResponseSchema;
-};
-
-export type ConversationsForkConversationResponse = ConversationsForkConversationResponses[keyof ConversationsForkConversationResponses];
-
-export type ConversationsSubmitConversationFeedbackData = {
-    body: ConversationFeedbackPayloadSchema;
-    path: {
-        /**
-         * Conversation Id
-         */
-        conversation_id: number;
-    };
-    query?: never;
-    url: '/api/v1/conversations/{conversation_id}/feedback';
-};
-
-export type ConversationsSubmitConversationFeedbackErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type ConversationsSubmitConversationFeedbackResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type ConversationsSubmitConversationFeedbackResponse =
-    ConversationsSubmitConversationFeedbackResponses[keyof ConversationsSubmitConversationFeedbackResponses];
-
-export type ConversationsBookmarkConversationData = {
-    body: ConversationBookmarkPayloadSchema;
-    path: {
-        /**
-         * Conversation Id
-         */
-        conversation_id: number;
-    };
-    query?: never;
-    url: '/api/v1/conversations/{conversation_id}/bookmark';
-};
-
-export type ConversationsBookmarkConversationErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type ConversationsBookmarkConversationResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type ConversationsBookmarkConversationResponse =
-    ConversationsBookmarkConversationResponses[keyof ConversationsBookmarkConversationResponses];
-
-export type FilesListFilesData = {
-    body?: never;
-    path: {
-        /**
-         * Conversation Id
-         */
-        conversation_id: number;
-    };
-    query?: never;
-    url: '/api/v1/conversations/{conversation_id}/files/';
-};
-
-export type FilesListFilesErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type FilesListFilesResponses = {
-    /**
-     * Response Files-List Files
-     *
-     * Successful Response
-     */
-    200: Array<FileResponseSchema>;
-};
-
-export type FilesListFilesResponse = FilesListFilesResponses[keyof FilesListFilesResponses];
-
-export type FilesUploadFileData = {
-    body: BodyFilesUploadFile;
-    path: {
-        /**
-         * Conversation Id
-         */
-        conversation_id: number;
-    };
-    query?: never;
-    url: '/api/v1/conversations/{conversation_id}/files/';
-};
-
-export type FilesUploadFileErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-    /**
-     * File exceeds maximum allowed size
-     */
-    413: unknown;
-};
-
-export type FilesUploadFileResponses = {
-    /**
-     * Successful Response
-     */
-    201: FileResponseSchema;
-};
-
-export type FilesUploadFileResponse = FilesUploadFileResponses[keyof FilesUploadFileResponses];
-
-export type FilesDeleteFileData = {
-    body?: never;
-    path: {
-        /**
-         * Conversation Id
-         */
-        conversation_id: number;
-        /**
-         * File Id
-         */
-        file_id: string;
-    };
-    query?: never;
-    url: '/api/v1/conversations/{conversation_id}/files/{file_id}';
-};
-
-export type FilesDeleteFileErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type FilesDeleteFileResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type FilesDeleteFileResponse = FilesDeleteFileResponses[keyof FilesDeleteFileResponses];
-
-export type FilesDownloadFileData = {
-    body?: never;
-    path: {
-        /**
-         * Conversation Id
-         */
-        conversation_id: number;
-        /**
-         * File Id
-         */
-        file_id: string;
-    };
-    query?: never;
-    url: '/api/v1/conversations/{conversation_id}/files/{file_id}';
-};
-
-export type FilesDownloadFileErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type FilesDownloadFileResponses = {
-    /**
-     * Successful Response
-     */
-    200: unknown;
-};
-
-export type FilesDownloadFileByTokenData = {
-    body?: never;
-    path: {
-        /**
-         * Conversation Id
-         */
-        conversation_id: number;
-        /**
-         * File Id
-         */
-        file_id: string;
-    };
-    query: {
-        /**
-         * Token
-         *
-         * Short-lived file download token.
-         */
-        token: string;
-    };
-    url: '/api/v1/conversations/{conversation_id}/files/{file_id}/download';
-};
-
-export type FilesDownloadFileByTokenErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type FilesDownloadFileByTokenResponses = {
-    /**
-     * Successful Response
-     */
-    200: unknown;
-};
-
-export type MessagesListMessagesData = {
-    body?: never;
-    path: {
-        /**
-         * Conversation Id
-         */
-        conversation_id: number;
-    };
-    query?: {
-        /**
-         * Cursor
-         *
-         * Pagination cursor (base64 encoded)
-         */
-        cursor?: string | null;
-        /**
-         * Limit
-         *
-         * Maximum number of messages to return
-         */
-        limit?: number;
-    };
-    url: '/api/v1/conversations/{conversation_id}/messages/';
-};
-
-export type MessagesListMessagesErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type MessagesListMessagesResponses = {
-    /**
-     * Successful Response
-     */
-    200: MessageListResponseSchema;
-};
-
-export type MessagesListMessagesResponse = MessagesListMessagesResponses[keyof MessagesListMessagesResponses];
-
-export type MessagesSendMessageData = {
-    body: SendMessagePayloadSchema;
-    headers?: {
-        /**
-         * X-Tenant-Key
-         */
-        'x-tenant-key'?: string | null;
-    };
-    path: {
-        /**
-         * Conversation Id
-         */
-        conversation_id: number;
-    };
-    query?: never;
-    url: '/api/v1/conversations/{conversation_id}/messages/';
-};
-
-export type MessagesSendMessageErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * The organisation has no credits left; top up before running the agent
-     */
-    402: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-    /**
-     * Resource is already being processed
-     */
-    409: unknown;
-};
-
-export type MessagesSendMessageResponses = {
-    /**
-     * Successful Response
-     */
-    201: SendMessageResponseSchema;
-};
-
-export type MessagesSendMessageResponse = MessagesSendMessageResponses[keyof MessagesSendMessageResponses];
-
-export type MessagesAttachMessageStreamData = {
-    body?: never;
-    headers?: {
-        /**
-         * Last-Event-Id
-         */
-        'Last-Event-ID'?: string | null;
-    };
-    path: {
-        /**
-         * Conversation Id
-         */
-        conversation_id: number;
-    };
-    query?: never;
-    url: '/api/v1/conversations/{conversation_id}/messages/stream';
-};
-
-export type MessagesAttachMessageStreamErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-};
-
-export type MessagesAttachMessageStreamResponses = {
-    /**
-     * Successful Response
-     */
-    200: unknown;
-};
-
-export type MessagesSendMessageStreamData = {
-    body: SendMessagePayloadSchema;
-    headers?: {
-        /**
-         * X-Tenant-Key
-         */
-        'x-tenant-key'?: string | null;
-    };
-    path: {
-        /**
-         * Conversation Id
-         */
-        conversation_id: number;
-    };
-    query?: never;
-    url: '/api/v1/conversations/{conversation_id}/messages/stream';
-};
-
-export type MessagesSendMessageStreamErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-};
-
-export type MessagesSendMessageStreamResponses = {
-    /**
-     * Successful Response
-     */
-    200: unknown;
-};
-
-export type ExecutionsListExecutionsData = {
-    body?: never;
-    path?: never;
-    query?: {
-        /**
-         * Skip
-         *
-         * Number of items to skip
-         */
-        skip?: number;
-        /**
-         * Limit
-         *
-         * Maximum number of items to return
-         */
-        limit?: number;
-        /**
-         * Agent Id
-         *
-         * Filter executions by the agent ID they belong to
-         */
-        agent_id?: number | null;
-        /**
-         * Status
-         *
-         * Filter executions by one or more statuses
-         */
-        status?: Array<ExecutionStatus> | null;
-        /**
-         * Id
-         *
-         * Filter executions by execution ID (repeat the parameter for multiple)
-         */
-        id?: Array<number> | null;
-        /**
-         * Created By
-         *
-         * Filter executions by the ID of the user who created them (repeat the parameter for multiple)
-         */
-        created_by?: Array<string> | null;
-        /**
-         * Trigger Definition Id
-         *
-         * Filter executions by the trigger definition that started them, as listed by GET /triggers/definitions (repeat the parameter for multiple)
-         */
-        trigger_definition_id?: Array<string> | null;
-        /**
-         * Trigger Type
-         *
-         * Filter executions by the coarse type of trigger that started them (repeat the parameter for multiple). Pass UNKNOWN to include executions with no recorded trigger provenance.
-         */
-        trigger_type?: Array<TriggerType> | null;
-        /**
-         * Duration Min
-         *
-         * Filter executions whose duration (seconds) is at least this value. Executions with no recorded duration never match.
-         */
-        duration_min?: number | null;
-        /**
-         * Duration Max
-         *
-         * Filter executions whose duration (seconds) is at most this value. Executions with no recorded duration never match.
-         */
-        duration_max?: number | null;
-        /**
-         * Credits Min
-         *
-         * Filter executions whose total consumed credits are at least this value. Executions with no recorded credit spend never match.
-         */
-        credits_min?: number | string | null;
-        /**
-         * Credits Max
-         *
-         * Filter executions whose total consumed credits are at most this value. Executions with no recorded credit spend never match.
-         */
-        credits_max?: number | string | null;
-        /**
-         * Search
-         *
-         * Case-sensitive substring filter on the execution ID.
-         */
-        search?: string | null;
-        /**
-         * Daterange
-         *
-         * Filter executions by start date, as 'start,end' (ISO 8601 dates). Either part can be omitted, e.g. '2024-01-01,2024-12-31', '2024-01-01,' or ',2024-12-31'. A single date without a comma (e.g. '2024-01-01') is also accepted. Executions that have not started yet never match.
-         */
-        daterange?: string | null;
-    };
-    url: '/api/v1/executions/';
-};
-
-export type ExecutionsListExecutionsErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-};
-
-export type ExecutionsListExecutionsResponses = {
-    /**
-     * Successful Response
-     */
-    200: ExecutionListResponseSchema;
-};
-
-export type ExecutionsListExecutionsResponse = ExecutionsListExecutionsResponses[keyof ExecutionsListExecutionsResponses];
-
-export type ExecutionsCreateExecutionData = {
-    body: CreateExecutionPayloadSchema;
-    path?: never;
-    query?: never;
-    url: '/api/v1/executions/';
-};
-
-export type ExecutionsCreateExecutionErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * The organisation has no credits left; top up before running the agent
-     */
-    402: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-};
-
-export type ExecutionsCreateExecutionResponses = {
-    /**
-     * Successful Response
-     */
-    201: CreateExecutionResponseSchema;
-};
-
-export type ExecutionsCreateExecutionResponse = ExecutionsCreateExecutionResponses[keyof ExecutionsCreateExecutionResponses];
-
-export type ExecutionsGetExecutionData = {
-    body?: never;
-    path: {
-        /**
-         * Execution Id
-         */
-        execution_id: number;
-    };
-    query?: never;
-    url: '/api/v1/executions/{execution_id}';
-};
-
-export type ExecutionsGetExecutionErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-};
-
-export type ExecutionsGetExecutionResponses = {
-    /**
-     * Successful Response
-     */
-    200: ExecutionResponseSchema;
-};
-
-export type ExecutionsGetExecutionResponse = ExecutionsGetExecutionResponses[keyof ExecutionsGetExecutionResponses];
-
-export type ExecutionsListExecutionStepsData = {
-    body?: never;
-    path: {
-        /**
-         * Execution Id
-         */
-        execution_id: number;
-    };
-    query?: {
-        /**
-         * Cursor
-         *
-         * Resume after this step's `order`. Omit to start from the beginning of the run
-         */
-        cursor?: number | null;
-        /**
-         * Limit
-         *
-         * Maximum number of steps to return
-         */
-        limit?: number;
-    };
-    url: '/api/v1/executions/{execution_id}/steps';
-};
-
-export type ExecutionsListExecutionStepsErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type ExecutionsListExecutionStepsResponses = {
-    /**
-     * Successful Response
-     */
-    200: ExecutionStepListResponseSchema;
-};
-
-export type ExecutionsListExecutionStepsResponse = ExecutionsListExecutionStepsResponses[keyof ExecutionsListExecutionStepsResponses];
-
-export type ExecutionsAttachExecutionStreamData = {
-    body?: never;
-    headers?: {
-        /**
-         * Last-Event-Id
-         */
-        'Last-Event-ID'?: string | null;
-    };
-    path: {
-        /**
-         * Execution Id
-         */
-        execution_id: number;
-    };
-    query?: never;
-    url: '/api/v1/executions/{execution_id}/stream';
-};
-
-export type ExecutionsAttachExecutionStreamErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-};
-
-export type ExecutionsAttachExecutionStreamResponses = {
-    /**
-     * Successful Response
-     */
-    200: unknown;
-};
-
-export type ExecutionsCancelExecutionData = {
-    body?: never;
-    path: {
-        /**
-         * Execution Id
-         */
-        execution_id: number;
-    };
-    query?: never;
-    url: '/api/v1/executions/{execution_id}/cancel';
-};
-
-export type ExecutionsCancelExecutionErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type ExecutionsCancelExecutionResponses = {
-    /**
-     * Successful Response
-     */
-    200: ExecutionResponseSchema;
-};
-
-export type ExecutionsCancelExecutionResponse = ExecutionsCancelExecutionResponses[keyof ExecutionsCancelExecutionResponses];
-
-export type ExecutionsRetryExecutionData = {
-    body?: never;
-    path: {
-        /**
-         * Execution Id
-         */
-        execution_id: number;
-    };
-    query?: never;
-    url: '/api/v1/executions/{execution_id}/retry';
-};
-
-export type ExecutionsRetryExecutionErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * The organisation has no credits left; top up before running the agent
-     */
-    402: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type ExecutionsRetryExecutionResponses = {
-    /**
-     * Successful Response
-     */
-    201: CreateExecutionResponseSchema;
-};
-
-export type ExecutionsRetryExecutionResponse = ExecutionsRetryExecutionResponses[keyof ExecutionsRetryExecutionResponses];
-
-export type TriggersListTriggersData = {
-    body?: never;
-    path?: never;
-    query?: {
-        /**
-         * Skip
-         *
-         * Number of items to skip
-         */
-        skip?: number;
-        /**
-         * Limit
-         *
-         * Maximum number of items to return
-         */
-        limit?: number;
-        /**
-         * Definition Id
-         *
-         * Filter triggers by definition id
-         */
-        definition_id?: string | null;
-        /**
-         * Agent Id
-         *
-         * Filter triggers by agent ID
-         */
-        agent_id?: number | null;
-        /**
-         * Is Active
-         *
-         * Filter triggers by active status
-         */
-        is_active?: boolean | null;
-    };
-    url: '/api/v1/triggers/';
-};
-
-export type TriggersListTriggersErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-};
-
-export type TriggersListTriggersResponses = {
-    /**
-     * Successful Response
-     */
-    200: TriggerListResponseSchema;
-};
-
-export type TriggersListTriggersResponse = TriggersListTriggersResponses[keyof TriggersListTriggersResponses];
-
-export type TriggersCreateTriggerData = {
-    body: CreateTriggerPayloadSchema;
-    path?: never;
-    query?: never;
-    url: '/api/v1/triggers/';
-};
-
-export type TriggersCreateTriggerErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-    /**
-     * A 3rd-party system could not be reached; retry later
-     */
-    502: unknown;
-};
-
-export type TriggersCreateTriggerResponses = {
-    /**
-     * Successful Response
-     */
-    201: TriggerResponseSchema;
-};
-
-export type TriggersCreateTriggerResponse = TriggersCreateTriggerResponses[keyof TriggersCreateTriggerResponses];
-
-export type TriggersListTriggerDefinitionsData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/v1/triggers/definitions';
-};
-
-export type TriggersListTriggerDefinitionsErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-};
-
-export type TriggersListTriggerDefinitionsResponses = {
-    /**
-     * Successful Response
-     */
-    200: TriggerDefinitionListResponseSchema;
-};
-
-export type TriggersListTriggerDefinitionsResponse = TriggersListTriggerDefinitionsResponses[keyof TriggersListTriggerDefinitionsResponses];
-
-export type TriggersListTriggerCategoriesData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/v1/triggers/categories';
-};
-
-export type TriggersListTriggerCategoriesErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-};
-
-export type TriggersListTriggerCategoriesResponses = {
-    /**
-     * Successful Response
-     */
-    200: TriggerCategoryListResponseSchema;
-};
-
-export type TriggersListTriggerCategoriesResponse = TriggersListTriggerCategoriesResponses[keyof TriggersListTriggerCategoriesResponses];
-
-export type TriggersDeleteTriggerData = {
-    body?: never;
-    path: {
-        /**
-         * Trigger Id
-         */
-        trigger_id: string;
-    };
-    query?: never;
-    url: '/api/v1/triggers/{trigger_id}';
-};
-
-export type TriggersDeleteTriggerErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-    /**
-     * A 3rd-party system could not be reached; retry later
-     */
-    502: unknown;
-};
-
-export type TriggersDeleteTriggerResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type TriggersDeleteTriggerResponse = TriggersDeleteTriggerResponses[keyof TriggersDeleteTriggerResponses];
-
-export type TriggersGetTriggerData = {
-    body?: never;
-    path: {
-        /**
-         * Trigger Id
-         */
-        trigger_id: string;
-    };
-    query?: never;
-    url: '/api/v1/triggers/{trigger_id}';
-};
-
-export type TriggersGetTriggerErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type TriggersGetTriggerResponses = {
-    /**
-     * Successful Response
-     */
-    200: TriggerResponseSchema;
-};
-
-export type TriggersGetTriggerResponse = TriggersGetTriggerResponses[keyof TriggersGetTriggerResponses];
-
-export type TriggersUpdateTriggerData = {
-    body: UpdateTriggerPayloadSchema;
-    path: {
-        /**
-         * Trigger Id
-         */
-        trigger_id: string;
-    };
-    query?: never;
-    url: '/api/v1/triggers/{trigger_id}';
-};
-
-export type TriggersUpdateTriggerErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-    /**
-     * A 3rd-party system could not be reached; retry later
-     */
-    502: unknown;
-};
-
-export type TriggersUpdateTriggerResponses = {
-    /**
-     * Successful Response
-     */
-    200: TriggerResponseSchema;
-};
-
-export type TriggersUpdateTriggerResponse = TriggersUpdateTriggerResponses[keyof TriggersUpdateTriggerResponses];
-
-export type TriggersVerifyRemoteTriggerWebhookData = {
-    body?: never;
-    path: {
-        /**
-         * Trigger Id
-         */
-        trigger_id: string;
-    };
-    query?: never;
-    url: '/api/v1/triggers/{trigger_id}/remote-webhook/verify';
-};
-
-export type TriggersVerifyRemoteTriggerWebhookErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type TriggersVerifyRemoteTriggerWebhookResponses = {
-    /**
-     * Successful Response
-     */
-    200: RemoteWebhookVerificationResponseSchema;
-};
-
-export type TriggersVerifyRemoteTriggerWebhookResponse =
-    TriggersVerifyRemoteTriggerWebhookResponses[keyof TriggersVerifyRemoteTriggerWebhookResponses];
-
-export type KnowledgeBaseListNodesData = {
-    body?: never;
-    path?: never;
-    query?: {
-        /**
-         * Order by name (folders first, then A-Z) or by citation count. Sorting by citations interleaves folders and documents, since a ranking split into two blocks would not be a ranking
-         */
-        sort_by?: KnowledgeNodeSortField;
-        /**
-         * Ascending or descending. Most-cited first is sort_by=citations&sort_order=desc
-         */
-        sort_order?: SortDirection;
-        /**
-         * Parent Id
-         *
-         * List this node's direct children; omit for the organisation's roots
-         */
-        parent_id?: number | null;
-    };
-    url: '/api/v1/knowledge-base/nodes';
-};
-
-export type KnowledgeBaseListNodesErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type KnowledgeBaseListNodesResponses = {
-    /**
-     * Successful Response
-     */
-    200: KnowledgeNodeListResponseSchema;
-};
-
-export type KnowledgeBaseListNodesResponse = KnowledgeBaseListNodesResponses[keyof KnowledgeBaseListNodesResponses];
-
-export type KnowledgeBaseCreateNodeData = {
-    body: CreateNodePayloadSchema;
-    path?: never;
-    query?: never;
-    url: '/api/v1/knowledge-base/nodes';
-};
-
-export type KnowledgeBaseCreateNodeErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-};
-
-export type KnowledgeBaseCreateNodeResponses = {
-    /**
-     * Successful Response
-     */
-    201: KnowledgeNodeResponseSchema;
-};
-
-export type KnowledgeBaseCreateNodeResponse = KnowledgeBaseCreateNodeResponses[keyof KnowledgeBaseCreateNodeResponses];
-
-export type KnowledgeBaseSuggestDocumentTitleData = {
-    body: SuggestDocumentTitlePayloadSchema;
-    path?: never;
-    query?: never;
-    url: '/api/v1/knowledge-base/nodes/suggest-title';
-};
-
-export type KnowledgeBaseSuggestDocumentTitleErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * No usable language model provider is configured for the organisation
-     */
-    503: unknown;
-};
-
-export type KnowledgeBaseSuggestDocumentTitleResponses = {
-    /**
-     * Successful Response
-     */
-    200: SuggestDocumentTitleResponseSchema;
-};
-
-export type KnowledgeBaseSuggestDocumentTitleResponse =
-    KnowledgeBaseSuggestDocumentTitleResponses[keyof KnowledgeBaseSuggestDocumentTitleResponses];
-
-export type KnowledgeBaseCreateDocumentFromFileData = {
-    body: BodyKnowledgeBaseCreateDocumentFromFile;
-    path?: never;
-    query?: never;
-    url: '/api/v1/knowledge-base/nodes/upload';
-};
-
-export type KnowledgeBaseCreateDocumentFromFileErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * File exceeds maximum allowed size
-     */
-    413: unknown;
-    /**
-     * Unsupported file type
-     */
-    415: unknown;
-};
-
-export type KnowledgeBaseCreateDocumentFromFileResponses = {
-    /**
-     * Successful Response
-     */
-    201: KnowledgeNodeResponseSchema;
-};
-
-export type KnowledgeBaseCreateDocumentFromFileResponse =
-    KnowledgeBaseCreateDocumentFromFileResponses[keyof KnowledgeBaseCreateDocumentFromFileResponses];
-
-export type KnowledgeBaseDeleteNodeData = {
-    body?: never;
-    path: {
-        /**
-         * Node Id
-         */
-        node_id: number;
-    };
-    query?: never;
-    url: '/api/v1/knowledge-base/nodes/{node_id}';
-};
-
-export type KnowledgeBaseDeleteNodeErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type KnowledgeBaseDeleteNodeResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type KnowledgeBaseDeleteNodeResponse = KnowledgeBaseDeleteNodeResponses[keyof KnowledgeBaseDeleteNodeResponses];
-
-export type KnowledgeBaseGetNodeData = {
-    body?: never;
-    path: {
-        /**
-         * Node Id
-         */
-        node_id: number;
-    };
-    query?: never;
-    url: '/api/v1/knowledge-base/nodes/{node_id}';
-};
-
-export type KnowledgeBaseGetNodeErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type KnowledgeBaseGetNodeResponses = {
-    /**
-     * Successful Response
-     */
-    200: KnowledgeNodeResponseSchema;
-};
-
-export type KnowledgeBaseGetNodeResponse = KnowledgeBaseGetNodeResponses[keyof KnowledgeBaseGetNodeResponses];
-
-export type KnowledgeBaseUpdateNodeData = {
-    body: UpdateNodePayloadSchema;
-    path: {
-        /**
-         * Node Id
-         */
-        node_id: number;
-    };
-    query?: never;
-    url: '/api/v1/knowledge-base/nodes/{node_id}';
-};
-
-export type KnowledgeBaseUpdateNodeErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type KnowledgeBaseUpdateNodeResponses = {
-    /**
-     * Successful Response
-     */
-    200: KnowledgeNodeResponseSchema;
-};
-
-export type KnowledgeBaseUpdateNodeResponse = KnowledgeBaseUpdateNodeResponses[keyof KnowledgeBaseUpdateNodeResponses];
-
-export type KnowledgeBaseMoveNodeData = {
-    body: MoveNodePayloadSchema;
-    path: {
-        /**
-         * Node Id
-         */
-        node_id: number;
-    };
-    query?: never;
-    url: '/api/v1/knowledge-base/nodes/{node_id}/move';
-};
-
-export type KnowledgeBaseMoveNodeErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type KnowledgeBaseMoveNodeResponses = {
-    /**
-     * Successful Response
-     */
-    200: KnowledgeNodeResponseSchema;
-};
-
-export type KnowledgeBaseMoveNodeResponse = KnowledgeBaseMoveNodeResponses[keyof KnowledgeBaseMoveNodeResponses];
-
-export type KnowledgeBaseGetDocumentData = {
-    body?: never;
-    path: {
-        /**
-         * Node Id
-         */
-        node_id: number;
-    };
-    query?: never;
-    url: '/api/v1/knowledge-base/nodes/{node_id}/document';
-};
-
-export type KnowledgeBaseGetDocumentErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type KnowledgeBaseGetDocumentResponses = {
-    /**
-     * Successful Response
-     */
-    200: KnowledgeDocumentResponseSchema;
-};
-
-export type KnowledgeBaseGetDocumentResponse = KnowledgeBaseGetDocumentResponses[keyof KnowledgeBaseGetDocumentResponses];
-
-export type KnowledgeBaseUpdateDocumentContentData = {
-    body: UpdateDocumentContentPayloadSchema;
-    path: {
-        /**
-         * Node Id
-         */
-        node_id: number;
-    };
-    query?: never;
-    url: '/api/v1/knowledge-base/nodes/{node_id}/document';
-};
-
-export type KnowledgeBaseUpdateDocumentContentErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type KnowledgeBaseUpdateDocumentContentResponses = {
-    /**
-     * Successful Response
-     */
-    200: KnowledgeDocumentResponseSchema;
-};
-
-export type KnowledgeBaseUpdateDocumentContentResponse =
-    KnowledgeBaseUpdateDocumentContentResponses[keyof KnowledgeBaseUpdateDocumentContentResponses];
-
-export type KnowledgeBaseListNodeTreeData = {
-    body?: never;
-    path?: never;
-    query?: {
-        /**
-         * Order by name (folders first, then A-Z) or by citation count. Sorting by citations interleaves folders and documents, since a ranking split into two blocks would not be a ranking
-         */
-        sort_by?: KnowledgeNodeSortField;
-        /**
-         * Ascending or descending. Most-cited first is sort_by=citations&sort_order=desc
-         */
-        sort_order?: SortDirection;
-        /**
-         * Root Id
-         *
-         * Return only this node's subtree instead of the whole tree
-         */
-        root_id?: number | null;
-        /**
-         * Search
-         *
-         * Keep nodes whose name contains this value (case-insensitive substring), plus their ancestors; if a folder matches, its whole subtree is included
-         */
-        search?: string | null;
-    };
-    url: '/api/v1/knowledge-base/nodes/tree';
-};
-
-export type KnowledgeBaseListNodeTreeErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type KnowledgeBaseListNodeTreeResponses = {
-    /**
-     * Response Knowledge-Base-List Node Tree
-     *
-     * Successful Response
-     */
-    200: Array<KnowledgeNodeTreeResponseSchema>;
-};
-
-export type KnowledgeBaseListNodeTreeResponse = KnowledgeBaseListNodeTreeResponses[keyof KnowledgeBaseListNodeTreeResponses];
-
-export type KnowledgeBaseListMostCitedDocumentsData = {
-    body?: never;
-    path?: never;
-    query?: {
-        /**
-         * Limit
-         *
-         * Maximum number of documents to return, most-cited first.
-         */
-        limit?: number;
-    };
-    url: '/api/v1/knowledge-base/nodes/most-cited';
-};
-
-export type KnowledgeBaseListMostCitedDocumentsErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-};
-
-export type KnowledgeBaseListMostCitedDocumentsResponses = {
-    /**
-     * Successful Response
-     */
-    200: KnowledgeNodeListResponseSchema;
-};
-
-export type KnowledgeBaseListMostCitedDocumentsResponse =
-    KnowledgeBaseListMostCitedDocumentsResponses[keyof KnowledgeBaseListMostCitedDocumentsResponses];
-
-export type KnowledgeBaseGetOverviewData = {
-    body?: never;
-    path?: never;
-    query?: {
-        /**
-         * Group
-         *
-         * Time grouping granularity for each metric's series. If omitted, all activity in the range is aggregated into a single total.
-         */
-        group?: UsageGrouping | null;
-        /**
-         * Daterange
-         *
-         * Date range as 'start,end' (ISO 8601 dates). Either part can be omitted, e.g. '2024-01-01,2024-12-31', '2024-01-01,' or ',2024-12-31'. A single date without a comma (e.g. '2024-01-01') is also accepted and sets date_from with an open-ended date_to.
-         */
-        daterange?: string | null;
-    };
-    url: '/api/v1/knowledge-base/overview';
-};
-
-export type KnowledgeBaseGetOverviewErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-};
-
-export type KnowledgeBaseGetOverviewResponses = {
-    /**
-     * Successful Response
-     */
-    200: KnowledgeBaseOverviewResponseSchema;
-};
-
-export type KnowledgeBaseGetOverviewResponse = KnowledgeBaseGetOverviewResponses[keyof KnowledgeBaseGetOverviewResponses];
-
-export type KnowledgeBaseListAgentsUsingKnowledgeNodeData = {
-    body?: never;
-    path: {
-        /**
-         * Node Id
-         */
-        node_id: number;
-    };
-    query?: {
-        /**
-         * Skip
-         */
-        skip?: number;
-        /**
-         * Limit
-         */
-        limit?: number;
-    };
-    url: '/api/v1/knowledge-base/nodes/{node_id}/agents';
-};
-
-export type KnowledgeBaseListAgentsUsingKnowledgeNodeErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type KnowledgeBaseListAgentsUsingKnowledgeNodeResponses = {
-    /**
-     * Successful Response
-     */
-    200: AgentsUsingKnowledgeNodeListResponseSchema;
-};
-
-export type KnowledgeBaseListAgentsUsingKnowledgeNodeResponse =
-    KnowledgeBaseListAgentsUsingKnowledgeNodeResponses[keyof KnowledgeBaseListAgentsUsingKnowledgeNodeResponses];
-
-export type KnowledgeBaseListDocumentVersionsData = {
-    body?: never;
-    path: {
-        /**
-         * Node Id
-         */
-        node_id: number;
-    };
-    query?: never;
-    url: '/api/v1/knowledge-base/nodes/{node_id}/versions';
-};
-
-export type KnowledgeBaseListDocumentVersionsErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type KnowledgeBaseListDocumentVersionsResponses = {
-    /**
-     * Successful Response
-     */
-    200: KnowledgeDocumentVersionListResponseSchema;
-};
-
-export type KnowledgeBaseListDocumentVersionsResponse =
-    KnowledgeBaseListDocumentVersionsResponses[keyof KnowledgeBaseListDocumentVersionsResponses];
-
-export type KnowledgeBaseDiscardDocumentDraftData = {
-    body?: never;
-    path: {
-        /**
-         * Node Id
-         */
-        node_id: number;
-        /**
-         * Version Id
-         */
-        version_id: number;
-    };
-    query?: never;
-    url: '/api/v1/knowledge-base/nodes/{node_id}/versions/{version_id}';
-};
-
-export type KnowledgeBaseDiscardDocumentDraftErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type KnowledgeBaseDiscardDocumentDraftResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type KnowledgeBaseDiscardDocumentDraftResponse =
-    KnowledgeBaseDiscardDocumentDraftResponses[keyof KnowledgeBaseDiscardDocumentDraftResponses];
-
-export type KnowledgeBaseGetDocumentVersionData = {
-    body?: never;
-    path: {
-        /**
-         * Node Id
-         */
-        node_id: number;
-        /**
-         * Version Id
-         */
-        version_id: number;
-    };
-    query?: never;
-    url: '/api/v1/knowledge-base/nodes/{node_id}/versions/{version_id}';
-};
-
-export type KnowledgeBaseGetDocumentVersionErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type KnowledgeBaseGetDocumentVersionResponses = {
-    /**
-     * Successful Response
-     */
-    200: KnowledgeDocumentVersionResponseSchema;
-};
-
-export type KnowledgeBaseGetDocumentVersionResponse =
-    KnowledgeBaseGetDocumentVersionResponses[keyof KnowledgeBaseGetDocumentVersionResponses];
-
-export type KnowledgeBasePublishDocumentVersionData = {
-    body?: never;
-    path: {
-        /**
-         * Node Id
-         */
-        node_id: number;
-        /**
-         * Version Id
-         */
-        version_id: number;
-    };
-    query?: never;
-    url: '/api/v1/knowledge-base/nodes/{node_id}/versions/{version_id}/publish';
-};
-
-export type KnowledgeBasePublishDocumentVersionErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type KnowledgeBasePublishDocumentVersionResponses = {
-    /**
-     * Successful Response
-     */
-    202: KnowledgeDocumentVersionResponseSchema;
-};
-
-export type KnowledgeBasePublishDocumentVersionResponse =
-    KnowledgeBasePublishDocumentVersionResponses[keyof KnowledgeBasePublishDocumentVersionResponses];
-
-export type KnowledgeBaseRollbackDocumentVersionData = {
-    body?: never;
-    path: {
-        /**
-         * Node Id
-         */
-        node_id: number;
-        /**
-         * Version Id
-         */
-        version_id: number;
-    };
-    query?: never;
-    url: '/api/v1/knowledge-base/nodes/{node_id}/versions/{version_id}/rollback';
-};
-
-export type KnowledgeBaseRollbackDocumentVersionErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type KnowledgeBaseRollbackDocumentVersionResponses = {
-    /**
-     * Successful Response
-     */
-    202: KnowledgeDocumentVersionResponseSchema;
-};
-
-export type KnowledgeBaseRollbackDocumentVersionResponse =
-    KnowledgeBaseRollbackDocumentVersionResponses[keyof KnowledgeBaseRollbackDocumentVersionResponses];
-
-export type KnowledgeBaseRestoreDocumentVersionAsDraftData = {
-    body?: never;
-    path: {
-        /**
-         * Node Id
-         */
-        node_id: number;
-        /**
-         * Version Id
-         */
-        version_id: number;
-    };
-    query?: never;
-    url: '/api/v1/knowledge-base/nodes/{node_id}/versions/{version_id}/restore';
-};
-
-export type KnowledgeBaseRestoreDocumentVersionAsDraftErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type KnowledgeBaseRestoreDocumentVersionAsDraftResponses = {
-    /**
-     * Successful Response
-     */
-    201: KnowledgeDocumentVersionResponseSchema;
-};
-
-export type KnowledgeBaseRestoreDocumentVersionAsDraftResponse =
-    KnowledgeBaseRestoreDocumentVersionAsDraftResponses[keyof KnowledgeBaseRestoreDocumentVersionAsDraftResponses];
-
-export type KnowledgeBaseListKnowledgeDocumentAttachmentsData = {
-    body?: never;
-    path: {
-        /**
-         * Node Id
-         */
-        node_id: number;
-    };
-    query?: never;
-    url: '/api/v1/knowledge-base/nodes/{node_id}/attachments';
-};
-
-export type KnowledgeBaseListKnowledgeDocumentAttachmentsErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type KnowledgeBaseListKnowledgeDocumentAttachmentsResponses = {
-    /**
-     * Successful Response
-     */
-    200: KnowledgeDocumentAttachmentListResponseSchema;
-};
-
-export type KnowledgeBaseListKnowledgeDocumentAttachmentsResponse =
-    KnowledgeBaseListKnowledgeDocumentAttachmentsResponses[keyof KnowledgeBaseListKnowledgeDocumentAttachmentsResponses];
-
-export type KnowledgeBaseUploadKnowledgeDocumentAttachmentData = {
-    body: BodyKnowledgeBaseUploadKnowledgeDocumentAttachment;
-    path: {
-        /**
-         * Node Id
-         */
-        node_id: number;
-    };
-    query?: never;
-    url: '/api/v1/knowledge-base/nodes/{node_id}/attachments';
-};
-
-export type KnowledgeBaseUploadKnowledgeDocumentAttachmentErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-    /**
-     * File or image exceeds its maximum allowed size
-     */
-    413: unknown;
-    /**
-     * Unsupported file type
-     */
-    415: unknown;
-};
-
-export type KnowledgeBaseUploadKnowledgeDocumentAttachmentResponses = {
-    /**
-     * Successful Response
-     */
-    201: KnowledgeDocumentAttachmentResponseSchema;
-};
-
-export type KnowledgeBaseUploadKnowledgeDocumentAttachmentResponse =
-    KnowledgeBaseUploadKnowledgeDocumentAttachmentResponses[keyof KnowledgeBaseUploadKnowledgeDocumentAttachmentResponses];
-
-export type KnowledgeBaseDeleteKnowledgeDocumentAttachmentData = {
-    body?: never;
-    path: {
-        /**
-         * Node Id
-         */
-        node_id: number;
-        /**
-         * Attachment Id
-         */
-        attachment_id: string;
-    };
-    query?: never;
-    url: '/api/v1/knowledge-base/nodes/{node_id}/attachments/{attachment_id}';
-};
-
-export type KnowledgeBaseDeleteKnowledgeDocumentAttachmentErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-    /**
-     * A version of the document references the attachment
-     */
-    409: unknown;
-};
-
-export type KnowledgeBaseDeleteKnowledgeDocumentAttachmentResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type KnowledgeBaseDeleteKnowledgeDocumentAttachmentResponse =
-    KnowledgeBaseDeleteKnowledgeDocumentAttachmentResponses[keyof KnowledgeBaseDeleteKnowledgeDocumentAttachmentResponses];
-
-export type KnowledgeBaseGetKnowledgeDocumentAttachmentContentData = {
-    body?: never;
-    path: {
-        /**
-         * Node Id
-         */
-        node_id: number;
-        /**
-         * Attachment Id
-         */
-        attachment_id: string;
-    };
-    query: {
-        /**
-         * Token
-         *
-         * Signed token from the attachment's `url`. It names the attachment, document and organisation, and expires.
-         */
-        token: string;
-    };
-    url: '/api/v1/knowledge-base/nodes/{node_id}/attachments/{attachment_id}/content';
-};
-
-export type KnowledgeBaseGetKnowledgeDocumentAttachmentContentErrors = {
-    /**
-     * Missing, invalid or expired token
-     */
-    401: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type KnowledgeBaseGetKnowledgeDocumentAttachmentContentResponses = {
-    /**
-     * Successful Response
-     */
-    200: unknown;
-};
-
-export type ReportsListReportsData = {
-    body?: never;
-    path?: never;
-    query?: {
-        /**
-         * Skip
-         *
-         * Number of items to skip
-         */
-        skip?: number;
-        /**
-         * Limit
-         *
-         * Maximum number of items to return
-         */
-        limit?: number;
-        /**
-         * Daterange
-         *
-         * Date range as 'start,end' (ISO 8601 dates). Either part can be omitted, e.g. '2024-01-01,2024-12-31', '2024-01-01,' or ',2024-12-31'. A single date without a comma (e.g. '2024-01-01') is also accepted and sets date_from with an open-ended date_to.
-         */
-        daterange?: string | null;
-        /**
-         * Search
-         *
-         * Case-insensitive substring match on title.
-         */
-        search?: string | null;
-        /**
-         * Agent Id
-         *
-         * Filter by agent ID.
-         */
-        agent_id?: number | null;
-        /**
-         * Status
-         *
-         * Filter by status.
-         */
-        status?: ReportStatus | null;
-    };
-    url: '/api/v1/reports/';
-};
-
-export type ReportsListReportsErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-};
-
-export type ReportsListReportsResponses = {
-    /**
-     * Successful Response
-     */
-    200: ReportListResponseSchema;
-};
-
-export type ReportsListReportsResponse = ReportsListReportsResponses[keyof ReportsListReportsResponses];
-
-export type ReportsDeleteReportData = {
-    body?: never;
-    path: {
-        /**
-         * Report Id
-         */
-        report_id: number;
-    };
-    query?: never;
-    url: '/api/v1/reports/{report_id}';
-};
-
-export type ReportsDeleteReportErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type ReportsDeleteReportResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type ReportsDeleteReportResponse = ReportsDeleteReportResponses[keyof ReportsDeleteReportResponses];
-
-export type ReportsGetReportData = {
-    body?: never;
-    path: {
-        /**
-         * Report Id
-         */
-        report_id: number;
-    };
-    query?: never;
-    url: '/api/v1/reports/{report_id}';
-};
-
-export type ReportsGetReportErrors = {
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type ReportsGetReportResponses = {
-    /**
-     * Successful Response
-     */
-    200: ReportResponseSchema;
-};
-
-export type ReportsGetReportResponse = ReportsGetReportResponses[keyof ReportsGetReportResponses];
-
-export type ReportsSubmitReportForReviewData = {
-    body?: never;
-    path: {
-        /**
-         * Report Id
-         */
-        report_id: number;
-    };
-    query?: never;
-    url: '/api/v1/reports/{report_id}/submit-for-review';
-};
-
-export type ReportsSubmitReportForReviewErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type ReportsSubmitReportForReviewResponses = {
-    /**
-     * Successful Response
-     */
-    200: ReportResponseSchema;
-};
-
-export type ReportsSubmitReportForReviewResponse = ReportsSubmitReportForReviewResponses[keyof ReportsSubmitReportForReviewResponses];
-
-export type ReportsPublishReportData = {
-    body?: never;
-    path: {
-        /**
-         * Report Id
-         */
-        report_id: number;
-    };
-    query?: never;
-    url: '/api/v1/reports/{report_id}/publish';
-};
-
-export type ReportsPublishReportErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type ReportsPublishReportResponses = {
-    /**
-     * Successful Response
-     */
-    200: ReportResponseSchema;
-};
-
-export type ReportsPublishReportResponse = ReportsPublishReportResponses[keyof ReportsPublishReportResponses];
-
-export type ReportsUnpublishReportData = {
-    body?: never;
-    path: {
-        /**
-         * Report Id
-         */
-        report_id: number;
-    };
-    query?: never;
-    url: '/api/v1/reports/{report_id}/unpublish';
-};
-
-export type ReportsUnpublishReportErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type ReportsUnpublishReportResponses = {
-    /**
-     * Successful Response
-     */
-    200: ReportResponseSchema;
-};
-
-export type ReportsUnpublishReportResponse = ReportsUnpublishReportResponses[keyof ReportsUnpublishReportResponses];
-
-export type ReportsReturnReportToDraftData = {
-    body?: never;
-    path: {
-        /**
-         * Report Id
-         */
-        report_id: number;
-    };
-    query?: never;
-    url: '/api/v1/reports/{report_id}/return-to-draft';
-};
-
-export type ReportsReturnReportToDraftErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type ReportsReturnReportToDraftResponses = {
-    /**
-     * Successful Response
-     */
-    200: ReportResponseSchema;
-};
-
-export type ReportsReturnReportToDraftResponse = ReportsReturnReportToDraftResponses[keyof ReportsReturnReportToDraftResponses];
-
-export type ReportsUpdateActionItemData = {
-    body: UpdateActionItemPayloadSchema;
-    path: {
-        /**
-         * Report Id
-         */
-        report_id: number;
-        /**
-         * Block Id
-         */
-        block_id: string;
-        /**
-         * Line Id
-         */
-        line_id: number;
-    };
-    query?: never;
-    url: '/api/v1/reports/{report_id}/blocks/{block_id}/action-items/{line_id}';
-};
-
-export type ReportsUpdateActionItemErrors = {
-    /**
-     * Invalid request payload or parameters
-     */
-    400: unknown;
-    /**
-     * User not authenticated
-     */
-    401: unknown;
-    /**
-     * User lacks permission
-     */
-    403: unknown;
-    /**
-     * Resource not found or user has no permission to access it
-     */
-    404: unknown;
-};
-
-export type ReportsUpdateActionItemResponses = {
-    /**
-     * Successful Response
-     */
-    200: ReportResponseSchema;
-};
-
-export type ReportsUpdateActionItemResponse = ReportsUpdateActionItemResponses[keyof ReportsUpdateActionItemResponses];
