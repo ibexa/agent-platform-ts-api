@@ -12,12 +12,21 @@ import {
     urlSearchParamsBodySerializer,
 } from './client/index.js';
 import type {
+    AgentsBookmarkAgentData,
+    AgentsBookmarkAgentErrors,
+    AgentsBookmarkAgentResponses,
     AgentsCreateAgentData,
     AgentsCreateAgentErrors,
     AgentsCreateAgentResponses,
     AgentsDeleteAgentData,
     AgentsDeleteAgentErrors,
     AgentsDeleteAgentResponses,
+    AgentsDuplicateAgentData,
+    AgentsDuplicateAgentErrors,
+    AgentsDuplicateAgentResponses,
+    AgentsExportAgentData,
+    AgentsExportAgentErrors,
+    AgentsExportAgentResponses,
     AgentsGetAgentCostForecastData,
     AgentsGetAgentCostForecastErrors,
     AgentsGetAgentCostForecastResponses,
@@ -123,6 +132,9 @@ import type {
     ExecutionsGetExecutionData,
     ExecutionsGetExecutionErrors,
     ExecutionsGetExecutionResponses,
+    ExecutionsGetExecutionTraceData,
+    ExecutionsGetExecutionTraceErrors,
+    ExecutionsGetExecutionTraceResponses,
     ExecutionsListExecutionsData,
     ExecutionsListExecutionsErrors,
     ExecutionsListExecutionsResponses,
@@ -162,6 +174,15 @@ import type {
     KnowledgeBaseDiscardDocumentDraftData,
     KnowledgeBaseDiscardDocumentDraftErrors,
     KnowledgeBaseDiscardDocumentDraftResponses,
+    KnowledgeBaseDiscardSkillDraftData,
+    KnowledgeBaseDiscardSkillDraftErrors,
+    KnowledgeBaseDiscardSkillDraftResponses,
+    KnowledgeBaseExportSkillData,
+    KnowledgeBaseExportSkillErrors,
+    KnowledgeBaseExportSkillResponses,
+    KnowledgeBaseExportSkillVersionData,
+    KnowledgeBaseExportSkillVersionErrors,
+    KnowledgeBaseExportSkillVersionResponses,
     KnowledgeBaseGetDocumentData,
     KnowledgeBaseGetDocumentErrors,
     KnowledgeBaseGetDocumentResponses,
@@ -177,6 +198,18 @@ import type {
     KnowledgeBaseGetOverviewData,
     KnowledgeBaseGetOverviewErrors,
     KnowledgeBaseGetOverviewResponses,
+    KnowledgeBaseGetSkillData,
+    KnowledgeBaseGetSkillErrors,
+    KnowledgeBaseGetSkillResponses,
+    KnowledgeBaseGetSkillTemplateData,
+    KnowledgeBaseGetSkillTemplateErrors,
+    KnowledgeBaseGetSkillTemplateResponses,
+    KnowledgeBaseGetSkillVersionData,
+    KnowledgeBaseGetSkillVersionErrors,
+    KnowledgeBaseGetSkillVersionResponses,
+    KnowledgeBaseImportSkillData,
+    KnowledgeBaseImportSkillErrors,
+    KnowledgeBaseImportSkillResponses,
     KnowledgeBaseListAgentsUsingKnowledgeNodeData,
     KnowledgeBaseListAgentsUsingKnowledgeNodeErrors,
     KnowledgeBaseListAgentsUsingKnowledgeNodeResponses,
@@ -195,18 +228,30 @@ import type {
     KnowledgeBaseListNodeTreeData,
     KnowledgeBaseListNodeTreeErrors,
     KnowledgeBaseListNodeTreeResponses,
+    KnowledgeBaseListSkillsData,
+    KnowledgeBaseListSkillsErrors,
+    KnowledgeBaseListSkillsResponses,
+    KnowledgeBaseListSkillVersionsData,
+    KnowledgeBaseListSkillVersionsErrors,
+    KnowledgeBaseListSkillVersionsResponses,
     KnowledgeBaseMoveNodeData,
     KnowledgeBaseMoveNodeErrors,
     KnowledgeBaseMoveNodeResponses,
     KnowledgeBasePublishDocumentVersionData,
     KnowledgeBasePublishDocumentVersionErrors,
     KnowledgeBasePublishDocumentVersionResponses,
+    KnowledgeBasePublishSkillVersionData,
+    KnowledgeBasePublishSkillVersionErrors,
+    KnowledgeBasePublishSkillVersionResponses,
     KnowledgeBaseRestoreDocumentVersionAsDraftData,
     KnowledgeBaseRestoreDocumentVersionAsDraftErrors,
     KnowledgeBaseRestoreDocumentVersionAsDraftResponses,
     KnowledgeBaseRollbackDocumentVersionData,
     KnowledgeBaseRollbackDocumentVersionErrors,
     KnowledgeBaseRollbackDocumentVersionResponses,
+    KnowledgeBaseRollbackSkillVersionData,
+    KnowledgeBaseRollbackSkillVersionErrors,
+    KnowledgeBaseRollbackSkillVersionResponses,
     KnowledgeBaseSuggestDocumentTitleData,
     KnowledgeBaseSuggestDocumentTitleErrors,
     KnowledgeBaseSuggestDocumentTitleResponses,
@@ -216,6 +261,9 @@ import type {
     KnowledgeBaseUpdateNodeData,
     KnowledgeBaseUpdateNodeErrors,
     KnowledgeBaseUpdateNodeResponses,
+    KnowledgeBaseUpdateSkillDraftData,
+    KnowledgeBaseUpdateSkillDraftErrors,
+    KnowledgeBaseUpdateSkillDraftResponses,
     KnowledgeBaseUploadKnowledgeDocumentAttachmentData,
     KnowledgeBaseUploadKnowledgeDocumentAttachmentErrors,
     KnowledgeBaseUploadKnowledgeDocumentAttachmentResponses,
@@ -276,14 +324,14 @@ import type {
     TriggersGetTriggerData,
     TriggersGetTriggerErrors,
     TriggersGetTriggerResponses,
-    TriggersListTriggerCategoriesData,
-    TriggersListTriggerCategoriesErrors,
-    TriggersListTriggerCategoriesResponses,
     TriggersListTriggerDefinitionsData,
     TriggersListTriggerDefinitionsErrors,
     TriggersListTriggerDefinitionsResponses,
     TriggersListTriggersData,
     TriggersListTriggersErrors,
+    TriggersListTriggerSourcesData,
+    TriggersListTriggerSourcesErrors,
+    TriggersListTriggerSourcesResponses,
     TriggersListTriggersResponses,
     TriggersUpdateTriggerData,
     TriggersUpdateTriggerErrors,
@@ -309,6 +357,9 @@ import type {
     WebhooksReceiveRemoteSourceWebhookData,
     WebhooksReceiveRemoteSourceWebhookErrors,
     WebhooksReceiveRemoteSourceWebhookResponses,
+    WebhooksReceiveStripeWebhookData,
+    WebhooksReceiveStripeWebhookErrors,
+    WebhooksReceiveStripeWebhookResponses,
     WebhooksReceiveWebhookData,
     WebhooksReceiveWebhookErrors,
     WebhooksReceiveWebhookResponses,
@@ -365,7 +416,7 @@ export const login = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Refresh Token
+ * Refresh access token
  *
  * Refresh access token using a valid refresh token.
  *
@@ -417,7 +468,7 @@ export const logout = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Logout All
+ * Logout all
  *
  * Logout from all sessions by revoking all refresh tokens for the current user.
  *
@@ -435,7 +486,7 @@ export const logoutAll = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Read User Me
+ * Get current user
  *
  * Get current user.
  */
@@ -449,9 +500,10 @@ export const readUserMe = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Update User Me
+ * Update current user
  *
- * Update current user. Sending `preferred_locale` as `null` clears it;
+ * Update current user. The email cannot be changed here. Sending
+ * `preferred_locale` as `null` clears it;
  * omitting it leaves the stored value untouched. `developer_mode` has no
  * "clear" state, so omitting it leaves the stored value untouched too;
  * sending it as `null` is rejected as invalid.
@@ -470,7 +522,7 @@ export const updateUserMe = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Update Password Me
+ * Change current user's password
  *
  * Update own password.
  */
@@ -488,7 +540,7 @@ export const updatePasswordMe = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Delete Avatar Me
+ * Delete current user's avatar
  *
  * Remove the current user's avatar (idempotent).
  */
@@ -502,7 +554,7 @@ export const deleteAvatarMe = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Upload Avatar Me
+ * Upload current user's avatar
  *
  * Upload or replace the current user's avatar (square, >=256px, <=2MB).
  */
@@ -534,6 +586,19 @@ export const receiveRemoteSourceWebhook = <ThrowOnError extends boolean = false>
     });
 
 /**
+ * Receive a stripe event
+ *
+ * Public endpoint Stripe calls with checkout outcome events. Verified with the `Stripe-Signature` header against `STRIPE_WEBHOOK_SECRET`; no other authentication is required.
+ */
+export const receiveStripeWebhook = <ThrowOnError extends boolean = false>(
+    options?: Options<WebhooksReceiveStripeWebhookData, ThrowOnError>,
+): RequestResult<WebhooksReceiveStripeWebhookResponses, WebhooksReceiveStripeWebhookErrors, ThrowOnError> =>
+    (options?.client ?? client).post<WebhooksReceiveStripeWebhookResponses, WebhooksReceiveStripeWebhookErrors, ThrowOnError>({
+        url: '/api/v1/webhooks/stripe',
+        ...options,
+    });
+
+/**
  * Receive webhook
  *
  * Public endpoint for receiving inbound webhook requests. No authentication required.
@@ -551,14 +616,19 @@ export const receiveWebhook = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * List Agents
+ * List agents
  *
  * List agents.
  *
  * Users can only access agents within their organisation.
- * Returns a paginated list of agents.
- * Optionally filter by name using the ``search`` query parameter and by
- * status (enabled/disabled) using the ``status`` query parameter.
+ * Returns a paginated list of agents. The agents the current user bookmarked
+ * come first, sorted alphabetically by name, followed by the other agents,
+ * newest first.
+ * Optionally filter by name using the ``search`` query parameter, by
+ * status (enabled/disabled) using the ``status`` query parameter, by owner
+ * using the ``created_by`` query parameter (repeat it to match any of several
+ * users) and by the current user's bookmarks using the ``is_bookmarked`` query
+ * parameter. Filters combine with AND.
  */
 export const listAgents = <ThrowOnError extends boolean = false>(
     options?: Options<AgentsListAgentsData, ThrowOnError>,
@@ -570,11 +640,16 @@ export const listAgents = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Create Agent
+ * Create agent
  *
  * Create new agent.
  *
- * Users can only create agents within their organisation.
+ * Users can only create agents within their organisation. `skill_scope`
+ * decides which knowledge-base skills the agent may load. For 'explicit',
+ * `skill_node_ids` lists published skills: an unknown skill, or a node that
+ * is not a skill, is a 404; a skill that has never been published is a 400.
+ * For 'branch', `skill_branch_node_ids` lists folders: an unknown folder is a
+ * 404 and a node that is not a folder is a 400.
  */
 export const createAgent = <ThrowOnError extends boolean = false>(
     options: Options<AgentsCreateAgentData, ThrowOnError>,
@@ -590,7 +665,7 @@ export const createAgent = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * List Context Window Strategies
+ * List context window strategies
  *
  * List the available context-window-limit handling strategies.
  *
@@ -607,7 +682,7 @@ export const listContextWindowStrategies = <ThrowOnError extends boolean = false
     });
 
 /**
- * Delete Agent
+ * Delete agent
  *
  * Delete agent by ID.
  *
@@ -629,7 +704,7 @@ export const deleteAgent = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Get Agent
+ * Get agent
  *
  * Get agent by ID.
  *
@@ -646,11 +721,14 @@ export const getAgent = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Update Agent
+ * Update agent
  *
  * Update agent.
  *
  * Users can only update agents they created within their organisation.
+ * `skill_scope`, `skill_node_ids` and `skill_branch_node_ids`, when any is
+ * sent, replace the agent's skills under the same rules as on create; when
+ * all are omitted, the agent's skills are kept.
  */
 export const updateAgent = <ThrowOnError extends boolean = false>(
     options: Options<AgentsUpdateAgentData, ThrowOnError>,
@@ -666,7 +744,98 @@ export const updateAgent = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Unlink Mcp Server
+ * Export agent
+ *
+ * Export an atomic agent without modifying it.
+ *
+ * Requires Organisation Owner or Organisation Administrator in the caller's
+ * active organisation. Platform administrator status alone does not grant
+ * access.
+ *
+ * Returns the same provisioning YAML as the platform-admin export: an
+ * `agents` list with bundled provider and MCP server definitions. Provider,
+ * MCP server and sub-agent links use provisioning identifiers; sub-agents
+ * themselves are not bundled. Structured credentials and webhook triggers
+ * are excluded, as are MCP transport headers, environment and parameters.
+ *
+ * Returns 400 for composite agents, 403 for insufficient roles, and 404 for
+ * an unknown or cross-organisation agent.
+ */
+export const exportAgent = <ThrowOnError extends boolean = false>(
+    options: Options<AgentsExportAgentData, ThrowOnError>,
+): RequestResult<AgentsExportAgentResponses, AgentsExportAgentErrors, ThrowOnError> =>
+    (options.client ?? client).get<AgentsExportAgentResponses, AgentsExportAgentErrors, ThrowOnError>({
+        security: [{ scheme: 'bearer', type: 'http' }],
+        url: '/api/v1/agents/{agent_id}/export',
+        ...options,
+    });
+
+/**
+ * Duplicate agent
+ *
+ * Create a new agent with everything an existing atomic agent is set up with.
+ *
+ * Any member of the agent's organisation can duplicate it, and becomes the
+ * new agent's creator. The new agent gets the source's settings, model,
+ * knowledge-base and memory access, eval config, skills, MCP server links
+ * with their enabled tools, sub-agents, memory policy and triggers. Bookmarks,
+ * memories, conversations, executions and the link to the agents catalog
+ * entry the source was created from are not copied.
+ *
+ * The body is optional. Without a `name`, the new agent is called
+ * '<source name> (duplicate)', or '<source name> (duplicate) (2)', '(3)', ...
+ * when that name is taken. A `name` that is sent is used as is, and is a 400
+ * when another agent already has it. The identifier is always generated from
+ * the name and made unique.
+ *
+ * Each trigger is copied as a new trigger. A webhook trigger gets a new
+ * token, which is never returned, so set your own token on it with the
+ * trigger update to get its URL. A remote trigger registers a new webhook
+ * with its 3rd party, and a scheduled trigger starts running on its own
+ * schedule. If any trigger cannot be copied (400 naming the trigger whose
+ * config no longer passes validation; 502 when a 3rd party cannot be
+ * reached; 500 when the scheduler cannot register a scheduled trigger),
+ * nothing is created.
+ *
+ * Returns 400 for a composite agent and 404 for an unknown or
+ * cross-organisation agent.
+ */
+export const duplicateAgent = <ThrowOnError extends boolean = false>(
+    options: Options<AgentsDuplicateAgentData, ThrowOnError>,
+): RequestResult<AgentsDuplicateAgentResponses, AgentsDuplicateAgentErrors, ThrowOnError> =>
+    (options.client ?? client).post<AgentsDuplicateAgentResponses, AgentsDuplicateAgentErrors, ThrowOnError>({
+        security: [{ scheme: 'bearer', type: 'http' }],
+        url: '/api/v1/agents/{agent_id}/duplicate',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers,
+        },
+    });
+
+/**
+ * Bookmark agent
+ *
+ * Bookmark or unbookmark an agent, atomic or workflow.
+ *
+ * A bookmark is personal: it lists the agent first, sorted by name, only for
+ * the current user. Any member of the agent's organisation can bookmark it.
+ */
+export const bookmarkAgent = <ThrowOnError extends boolean = false>(
+    options: Options<AgentsBookmarkAgentData, ThrowOnError>,
+): RequestResult<AgentsBookmarkAgentResponses, AgentsBookmarkAgentErrors, ThrowOnError> =>
+    (options.client ?? client).patch<AgentsBookmarkAgentResponses, AgentsBookmarkAgentErrors, ThrowOnError>({
+        security: [{ scheme: 'bearer', type: 'http' }],
+        url: '/api/v1/agents/{agent_id}/bookmark',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers,
+        },
+    });
+
+/**
+ * Unlink MCP server from agent
  *
  * Unlink an MCP server from an agent.
  *
@@ -683,7 +852,7 @@ export const unlinkMcpServer = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Link Mcp Server
+ * Link MCP server to agent
  *
  * Link an MCP server to an agent with specified enabled tools.
  *
@@ -708,7 +877,7 @@ export const linkMcpServer = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Get Mcp Server Links
+ * List agent's MCP servers
  *
  * Get all MCP server links for an agent.
  *
@@ -727,7 +896,7 @@ export const getMcpServerLinks = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Unlink Sub Agent
+ * Unlink sub-agent from agent
  *
  * Unlink a sub-agent from a parent agent.
  *
@@ -744,7 +913,7 @@ export const unlinkSubAgent = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Link Sub Agent
+ * Link sub-agent to agent
  *
  * Link a sub-agent to a parent agent.
  *
@@ -763,7 +932,7 @@ export const linkSubAgent = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Get Sub Agent Links
+ * List agent's sub-agents
  *
  * Get all sub-agent links for an agent.
  *
@@ -781,7 +950,7 @@ export const getSubAgentLinks = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Get Agent Usage
+ * Get agent usage
  *
  * Get aggregated execution cost, token, and credit usage for an agent.
  *
@@ -807,7 +976,7 @@ export const getAgentUsage = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Get Agent Impact Metrics
+ * Get agent impact metrics
  *
  * Get aggregated impact-metric totals (e.g. time saved, cost saved) for an agent.
  *
@@ -825,7 +994,7 @@ export const getAgentImpactMetrics = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Get Agent Execution Duration Summary
+ * Get agent execution duration summary
  *
  * Get execution duration statistics and a per-user breakdown for an agent.
  *
@@ -856,7 +1025,7 @@ export const getAgentExecutionDurationSummary = <ThrowOnError extends boolean = 
     });
 
 /**
- * Get Agent Cost Forecast
+ * Get agent cost forecast
  *
  * Get a cost and credits forecast for an agent through the end of the current month.
  *
@@ -876,7 +1045,7 @@ export const getAgentCostForecast = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Get Agent Status Distribution
+ * Get agent status distribution
  *
  * Get execution status distribution for an agent grouped by time period.
  *
@@ -896,7 +1065,7 @@ export const getAgentStatusDistribution = <ThrowOnError extends boolean = false>
     });
 
 /**
- * Get Agent Executions Overview
+ * Get agent executions overview
  *
  * Get the "Executions" tab summary for an agent.
  *
@@ -919,7 +1088,7 @@ export const getAgentExecutionsOverview = <ThrowOnError extends boolean = false>
     });
 
 /**
- * Get Agent Executions Comparison
+ * Get agent executions comparison
  *
  * Get the "Execution status comparison" card for an agent's Executions tab.
  *
@@ -943,7 +1112,7 @@ export const getAgentExecutionsComparison = <ThrowOnError extends boolean = fals
     });
 
 /**
- * Get Agent Evaluation Summary
+ * Get agent evaluation summary
  *
  * Get evaluation pass/fail counts and average overall_score for an agent, grouped by time period.
  *
@@ -964,7 +1133,7 @@ export const getAgentEvaluationSummary = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Get Agent Evaluation Metric Breakdown
+ * Get agent evaluation metric breakdown
  *
  * Get per-metric average values for an agent, grouped by time period.
  *
@@ -984,7 +1153,7 @@ export const getAgentEvaluationMetricBreakdown = <ThrowOnError extends boolean =
     });
 
 /**
- * List Agent Evaluation Targets
+ * List agent evaluation targets
  *
  * List individual evaluation targets for an agent, newest first — the
  * drill-down behind a summary count like "302 awaiting evaluation" or a
@@ -1010,7 +1179,7 @@ export const listAgentEvaluationTargets = <ThrowOnError extends boolean = false>
     });
 
 /**
- * Get Agent Evaluation Target
+ * Get agent evaluation target
  *
  * Get one evaluation target and every per-metric result computed for it.
  *
@@ -1029,7 +1198,7 @@ export const getAgentEvaluationTarget = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Get Agent Evaluation Metric Provider Counts
+ * Get agent evaluation metric provider counts
  *
  * Get total evaluation counts grouped by provider type (e.g. "G-Eval", "Rule based").
  *
@@ -1054,7 +1223,7 @@ export const getAgentEvaluationMetricProviderCounts = <ThrowOnError extends bool
     });
 
 /**
- * Get Agent Evaluation Sampling Rate
+ * Get agent evaluation sampling rate
  *
  * Compare the agent's configured evaluation sample_size against the
  * actually observed sampling rate for the period.
@@ -1078,11 +1247,13 @@ export const getAgentEvaluationSamplingRate = <ThrowOnError extends boolean = fa
     );
 
 /**
- * List Conversations
+ * List conversations
  *
  * List conversations for the current user.
  *
  * Returns conversations created by the current user within their organisation.
+ * Conversations created by an agent execution are not listed; open them
+ * through the execution instead.
  * Results are paginated and ordered by most recent first.
  * State/messages are not included in list response for performance.
  */
@@ -1096,7 +1267,7 @@ export const listConversations = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Create Conversation
+ * Create conversation
  *
  * Create a new (empty) conversation for an agent.
  *
@@ -1118,7 +1289,7 @@ export const createConversation = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Delete Conversation
+ * Delete conversation
  *
  * Delete conversation by ID.
  *
@@ -1137,7 +1308,7 @@ export const deleteConversation = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Get Conversation
+ * Get conversation
  *
  * Get conversation by ID.
  *
@@ -1154,7 +1325,7 @@ export const getConversation = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Update Conversation
+ * Update conversation
  *
  * Update a conversation's editable metadata (subject, context).
  *
@@ -1177,7 +1348,7 @@ export const updateConversation = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Fork Conversation
+ * Fork conversation
  *
  * Fork a conversation into a new one, ending at the given message.
  *
@@ -1210,7 +1381,7 @@ export const forkConversation = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Submit Conversation Feedback
+ * Submit conversation feedback
  *
  * Submit feedback for a conversation.
  */
@@ -1232,7 +1403,7 @@ export const submitConversationFeedback = <ThrowOnError extends boolean = false>
     });
 
 /**
- * Bookmark Conversation
+ * Bookmark conversation
  *
  * Bookmark or unbookmark a conversation.
  *
@@ -1253,7 +1424,7 @@ export const bookmarkConversation = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * List Files
+ * List files
  *
  * List all files attached to a conversation.
  */
@@ -1267,7 +1438,7 @@ export const listFiles = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Upload File
+ * Upload file
  *
  * Upload a file and attach it to a conversation.
  */
@@ -1286,7 +1457,7 @@ export const uploadFile = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Delete File
+ * Delete file
  *
  * Delete an uploaded file from a conversation.
  */
@@ -1300,7 +1471,7 @@ export const deleteFile = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Download File
+ * Download file
  *
  * Download the raw content of a file attached to a conversation.
  */
@@ -1314,7 +1485,7 @@ export const downloadFile = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Download File By Token
+ * Download file by token
  *
  * Download a file using a short-lived signed download token (no Bearer auth required).
  *
@@ -1330,7 +1501,7 @@ export const downloadFileByToken = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * List Messages
+ * List messages
  *
  * List messages for a conversation with cursor-based pagination.
  *
@@ -1350,7 +1521,7 @@ export const listMessages = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Send Message
+ * Send message
  *
  * Send a message to a conversation and run the agent.
  *
@@ -1364,7 +1535,9 @@ export const listMessages = <ThrowOnError extends boolean = false>(
  * reply is going to be parsed.
  *
  * Requires the organisation to have credits left: a non-positive balance is
- * refused with 402 and the message is not persisted.
+ * refused with 402 and the message is not persisted. 424 when the agent's
+ * language model provider refuses the call because its own account has run
+ * out of credits or quota, or because it is rate limiting requests.
  */
 export const sendMessage = <ThrowOnError extends boolean = false>(
     options: Options<MessagesSendMessageData, ThrowOnError>,
@@ -1380,7 +1553,7 @@ export const sendMessage = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Attach Message Stream
+ * Attach message stream
  *
  * Read the conversation's in-flight agent response.
  *
@@ -1427,7 +1600,7 @@ export const attachMessageStream = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Send Message Stream
+ * Send message stream
  *
  * Send a message to a conversation and stream the agent's response as SSE.
  *
@@ -1437,8 +1610,17 @@ export const attachMessageStream = <ThrowOnError extends boolean = false>(
  *
  * Emits ``start``, then any of ``token`` / ``tool_call_start`` /
  * ``tool_call_end`` / ``tool_call_error`` / ``mcp_auth_required`` /
+ * ``skill_load_start`` / ``skill_load_end`` / ``skill_load_error`` /
  * ``message`` events during the run, then ``done`` once the message has
- * been persisted. ``done`` carries ``message_id`` — the real, DB-assigned id
+ * been persisted. A knowledge-base skill load is reported by the
+ * ``skill_load_*`` frames instead of the ``tool_call_*`` ones; they share a
+ * ``run_id`` and carry ``skill_name``, plus ``skill_node_id`` and
+ * ``version_number`` for the published version served (null on a start
+ * whose name matches no skill, which then ends with ``skill_load_error``).
+ * ``tool_call_start`` carries ``mcp_server``: ``{id, name, icon_url}`` of the
+ * MCP server the call goes to, the same shape as on a stored tool result, or
+ * null for a tool no MCP server serves, such as a sub-agent. ``done`` carries
+ * ``message_id`` — the real, DB-assigned id
  * of the assistant's reply, for use with ``POST .../fork`` — unlike the
  * ``message_id`` on each ``message`` frame, which is LangChain's own id,
  * assigned before that row exists. ``mcp_auth_required`` always accompanies
@@ -1489,7 +1671,7 @@ export const sendMessageStream = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * List Executions
+ * List executions
  *
  * List agent executions available to the current user within their organisation.
  *
@@ -1539,7 +1721,7 @@ export const listExecutions = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Create Execution
+ * Create execution
  *
  * Run agent.
  *
@@ -1568,7 +1750,7 @@ export const createExecution = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Get Execution
+ * Get execution
  *
  * Get agent execution by ID.
  *
@@ -1584,7 +1766,7 @@ export const getExecution = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * List Execution Steps
+ * List execution steps
  *
  * List what the agent did during a run, in the order it happened.
  *
@@ -1597,8 +1779,8 @@ export const getExecution = <ThrowOnError extends boolean = false>(
  * not complete.
  *
  * Returns an empty list for a run that never got as far as holding a
- * conversation, including one that failed outright — such a run reports its
- * outcome through its own status.
+ * conversation. A run that failed lists the steps that finished before the
+ * failure, and reports the failure itself through its own status.
  *
  * Users can only access executions within their organisation.
  */
@@ -1612,17 +1794,35 @@ export const listExecutionSteps = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Attach Execution Stream
+ * Attach execution stream
  *
  * Watch an agent execution as it runs.
  *
  * Emits `queued` while the execution is still waiting for a worker, then
  * `started` once one has taken it and created its conversation, then the
  * agent's own frames — any of `token` / `tool_call_start` / `tool_call_end` /
- * `tool_call_error` / `mcp_auth_required` / `message` — and finally `done`,
+ * `tool_call_error` / `mcp_auth_required` / `skill_load_start` /
+ * `skill_load_end` / `skill_load_error` / `message` — and finally `done`,
  * carrying the terminal `status`, the `result` and the `response_format` it is
  * in. So a client learns the outcome from the stream itself and needs no
- * follow-up request.
+ * follow-up request. `tool_call_start` carries `mcp_server`: `{id, name,
+ * icon_url}` of the MCP server the call goes to, the same shape as on
+ * `trace_step_started`, or null for a tool no MCP server serves, such as a
+ * sub-agent.
+ *
+ * Alongside them come the run's trace, step by step: `trace_step_started` when
+ * a step starts, with what it was started with, and `trace_step_finished`
+ * when it ends, with its final `type`, `status`, `input` and result (a model
+ * step's `input`, the tool calls it asked for, is known only then). Both carry the
+ * step's `id` and the same fields as a step of `GET
+ * /executions/{execution_id}/trace`, so a client can switch from the live view
+ * to the stored one without matching on anything else. A step still running
+ * when the attempt ends gets `trace_step_finished` as `interrupted` before
+ * `done`. A retried run starts its stream over with each attempt.
+ *
+ * The stream is best effort. If it lost any frame on the way (Redis
+ * unreachable for a while), `done` carries `frames_lost: true`: read the
+ * trace and the conversation instead of trusting what was streamed.
  *
  * Read-only, and deliberately weaker than triggering one: watching a run must
  * not require the right to start one. It consumes no credits, starts nothing,
@@ -1662,7 +1862,7 @@ export const attachExecutionStream = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Cancel Execution
+ * Cancel execution
  *
  * Cancel a running or queued agent execution.
  *
@@ -1689,7 +1889,7 @@ export const cancelExecution = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Retry Execution
+ * Retry execution
  *
  * Retry a failed or cancelled execution.
  *
@@ -1711,7 +1911,42 @@ export const retryExecution = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * List Triggers
+ * Get execution trace
+ *
+ * List every model call, tool attempt and summary of a run, in the order they
+ * started.
+ *
+ * Each attempt starts with an `input` step: the run's arguments, the user who
+ * started it and the trigger that did. Steps are written as the run happens,
+ * so a running, failed or canceled run shows every step it took. A step still in progress has status `running`; one
+ * the run never finished has `interrupted`. A retried tool shows one step per
+ * attempt.
+ *
+ * Lists the latest attempt of the run unless `attempt` names another, and its
+ * top-level steps unless `parent_step_id` names the delegation step whose
+ * nested steps to list. With `parent_step_id` and no `attempt`, the attempt
+ * is that step's own, so a step with `has_children` can be followed as it is.
+ * `type` narrows the page to those step types. Filters compose as AND.
+ *
+ * `recorded` is false when the run has no recorded attempt: for a run from
+ * before the trace was recorded, whose steps are rebuilt from its
+ * conversation, and for one that never started.
+ *
+ * Users can only access executions within their organisation. An unknown
+ * execution, one of another organisation, and a `parent_step_id` that is not
+ * one of this run's steps all return 404.
+ */
+export const getExecutionTrace = <ThrowOnError extends boolean = false>(
+    options: Options<ExecutionsGetExecutionTraceData, ThrowOnError>,
+): RequestResult<ExecutionsGetExecutionTraceResponses, ExecutionsGetExecutionTraceErrors, ThrowOnError> =>
+    (options.client ?? client).get<ExecutionsGetExecutionTraceResponses, ExecutionsGetExecutionTraceErrors, ThrowOnError>({
+        security: [{ scheme: 'bearer', type: 'http' }],
+        url: '/api/v1/executions/{execution_id}/trace',
+        ...options,
+    });
+
+/**
+ * List triggers
  *
  * List triggers in the caller's organisation, optionally filtered.
  *
@@ -1729,7 +1964,7 @@ export const listTriggers = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Create Trigger
+ * Create trigger
  *
  * Create a new trigger bound to an agent.
  *
@@ -1766,9 +2001,20 @@ export const createTrigger = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * List Trigger Definitions
+ * List trigger definitions
  *
- * List all available trigger definitions aggregated from every source.
+ * List the trigger definitions available for new triggers, optionally filtered.
+ *
+ * Filter by `source_id` and `category_id` (from `GET /triggers/sources`) and
+ * by `search`, a case-insensitive match on the label or description. Repeat
+ * `source_id` or `category_id` to select several: a definition matches when
+ * it belongs to any of the given sources, or is in any of the given
+ * categories. Different filters compose: when several are supplied, the
+ * result is their intersection. An unknown id matches nothing.
+ *
+ * Definitions are grouped by source, with sources in the same alphabetical
+ * order as `GET /triggers/sources`; within a source they keep the order the
+ * source declares them in.
  */
 export const listTriggerDefinitions = <ThrowOnError extends boolean = false>(
     options?: Options<TriggersListTriggerDefinitionsData, ThrowOnError>,
@@ -1780,21 +2026,28 @@ export const listTriggerDefinitions = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * List Trigger Categories
+ * List trigger sources
  *
- * List all available trigger categories aggregated from every source.
+ * List the trigger sources available for new triggers, each with its categories.
+ *
+ * A source groups definitions, e.g. General (manual, scheduler and webhook),
+ * Platform, or a 3rd-party system such as Slack. Sources are sorted
+ * alphabetically by label (case-insensitive), and so are each source's
+ * categories, which are those of the definitions it offers. Pass a source's
+ * `id` or one of its categories' `id` to `GET /triggers/definitions` to list
+ * the matching definitions.
  */
-export const listTriggerCategories = <ThrowOnError extends boolean = false>(
-    options?: Options<TriggersListTriggerCategoriesData, ThrowOnError>,
-): RequestResult<TriggersListTriggerCategoriesResponses, TriggersListTriggerCategoriesErrors, ThrowOnError> =>
-    (options?.client ?? client).get<TriggersListTriggerCategoriesResponses, TriggersListTriggerCategoriesErrors, ThrowOnError>({
+export const listTriggerSources = <ThrowOnError extends boolean = false>(
+    options?: Options<TriggersListTriggerSourcesData, ThrowOnError>,
+): RequestResult<TriggersListTriggerSourcesResponses, TriggersListTriggerSourcesErrors, ThrowOnError> =>
+    (options?.client ?? client).get<TriggersListTriggerSourcesResponses, TriggersListTriggerSourcesErrors, ThrowOnError>({
         security: [{ scheme: 'bearer', type: 'http' }],
-        url: '/api/v1/triggers/categories',
+        url: '/api/v1/triggers/sources',
         ...options,
     });
 
 /**
- * Delete Trigger
+ * Delete trigger
  *
  * Delete a trigger by ID within the caller's organisation.
  *
@@ -1812,7 +2065,7 @@ export const deleteTrigger = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Get Trigger
+ * Get trigger
  *
  * Retrieve a trigger by ID within the caller's organisation.
  */
@@ -1826,7 +2079,7 @@ export const getTrigger = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Update Trigger
+ * Update trigger
  *
  * Partially update a trigger's mutable fields (`config`, `agent_args`,
  * `response_format`).
@@ -1858,7 +2111,7 @@ export const updateTrigger = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Verify Remote Trigger Webhook
+ * Verify remote trigger webhook
  *
  * Check the webhook a remote trigger registered in the 3rd-party system. Reports only; nothing is changed. Returns 404 for a trigger that is not a remote one.
  */
@@ -1872,7 +2125,7 @@ export const verifyRemoteTriggerWebhook = <ThrowOnError extends boolean = false>
     });
 
 /**
- * List Nodes
+ * List knowledge base nodes
  *
  * List a node's direct children, or the organisation's roots.
  *
@@ -1896,15 +2149,21 @@ export const listNodes = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Create Node
+ * Create knowledge base node
  *
- * Create a knowledge-base node (folder or document) in the caller's org.
+ * Create a knowledge-base node (folder, document or skill) in the caller's org.
  *
  * A `document` may carry inline `markdown` or reference an uploaded file
- * via `source_file_id`; a `folder` is a structural container. `parent_id`
- * must reference a live folder in the caller's organisation (root when null).
- * `summary` is an optional free-text summary and `metadata` an optional
- * caller-composed JSON object; both may be set on either type.
+ * via `source_file_id`; a `folder` is a structural container. A `skill` is a
+ * named procedure agents can be given: its first draft takes `description`,
+ * `tags` and `instructions` (the instructions template when omitted), and it
+ * reaches agents only once published through
+ * `POST /nodes/{node_id}/skill/versions/{version_id}/publish`. A skill's
+ * `name` must be unique among the organisation's skills (400 otherwise).
+ * Documents and skills are created as drafts. `parent_id` must reference a
+ * live folder in the caller's organisation (root when null). `summary` is an
+ * optional free-text summary and `metadata` an optional caller-composed JSON
+ * object; both may be set on any type.
  */
 export const createNode = <ThrowOnError extends boolean = false>(
     options: Options<KnowledgeBaseCreateNodeData, ThrowOnError>,
@@ -1920,14 +2179,16 @@ export const createNode = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Suggest Document Title
+ * Suggest document title
  *
  * Generate a title suggestion for a not-yet-created document from its Markdown body.
  *
  * 400 if `markdown` is blank. If the suggested title exactly matches
  * (case-insensitively) an existing node's name anywhere in the caller's
  * organisation, a disambiguating " (n)" is appended. 503 if no usable
- * language model provider is configured for the organisation.
+ * language model provider is configured for the organisation, and 424 if the
+ * provider refuses the call because its own account has run out of credits
+ * or quota, or because it is rate limiting requests.
  */
 export const suggestDocumentTitle = <ThrowOnError extends boolean = false>(
     options: Options<KnowledgeBaseSuggestDocumentTitleData, ThrowOnError>,
@@ -1943,7 +2204,7 @@ export const suggestDocumentTitle = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Create Document From File
+ * Create document from file
  *
  * Create a document node from an uploaded file in the caller's org.
  *
@@ -1974,9 +2235,12 @@ export const createDocumentFromFile = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Delete Node
+ * Delete knowledge base node
  *
  * Soft delete a node by its ID and its whole subtree.
+ *
+ * 409 while an agent still depends on the node or anything inside it: as its
+ * knowledge-base branch, or as an attached skill.
  */
 export const deleteNode = <ThrowOnError extends boolean = false>(
     options: Options<KnowledgeBaseDeleteNodeData, ThrowOnError>,
@@ -1988,7 +2252,7 @@ export const deleteNode = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Get Node
+ * Get knowledge base node
  *
  * Get a node's full view by its ID.
  *
@@ -2004,7 +2268,7 @@ export const getNode = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Update Node
+ * Update knowledge base node
  *
  * Update a knowledge-base node's own attributes in the caller's organisation.
  *
@@ -2029,7 +2293,7 @@ export const updateNode = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Move Node
+ * Move knowledge base node
  *
  * Reparent a node within the caller's organisation (null parent ⇒ root).
  *
@@ -2052,7 +2316,7 @@ export const moveNode = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Get Document
+ * Get document
  *
  * Get a document node's full view by its ID.
  *
@@ -2069,7 +2333,7 @@ export const getDocument = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Update Document Content
+ * Update document content
  *
  * Replace a document node's body in the caller's organisation.
  *
@@ -2091,7 +2355,7 @@ export const updateDocumentContent = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * List Node Tree
+ * Get knowledge base node tree
  *
  * List the node hierarchy for the caller's organisation as a nested forest.
  *
@@ -2123,7 +2387,7 @@ export const listNodeTree = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * List Most Cited Documents
+ * List most cited documents
  *
  * List the organisation's most-cited documents, highest first.
  *
@@ -2142,7 +2406,7 @@ export const listMostCitedDocuments = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Get Overview
+ * Get knowledge base overview
  *
  * Get the Knowledge Base "overview" tab.
  *
@@ -2165,12 +2429,15 @@ export const getOverview = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * List Agents Using Knowledge Node
+ * List agents using knowledge node
  *
- * List agents that use the given knowledge-base node as a branch scope.
+ * List agents that use the given knowledge-base node.
  *
- * Returns a paginated list of agents sorted alphabetically (A-Z). Each item
- * includes the agent's id, identifier, name, description and enabled status.
+ * An agent uses a node when its knowledge-base branch covers it (the node or
+ * one of its ancestor folders), or, for a skill, when the skill is attached to
+ * it. Returns a paginated list of agents sorted alphabetically (A-Z). Each item
+ * includes the agent's id, identifier, name, description, enabled status and
+ * whether the node is attached to it as a skill.
  *
  * 404 if the node does not exist in the caller's organisation.
  */
@@ -2188,7 +2455,7 @@ export const listAgentsUsingKnowledgeNode = <ThrowOnError extends boolean = fals
     });
 
 /**
- * List Document Versions
+ * List document versions
  *
  * List a document's version history and which version is currently live.
  *
@@ -2207,7 +2474,7 @@ export const listDocumentVersions = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Discard Document Draft
+ * Discard document draft
  *
  * Discard an unpublished draft version without publishing it.
  *
@@ -2225,7 +2492,7 @@ export const discardDocumentDraft = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Get Document Version
+ * Get document version
  *
  * Get a single document version's full view (metadata + body).
  *
@@ -2242,7 +2509,7 @@ export const getDocumentVersion = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Publish Document Version
+ * Publish document version
  *
  * Publish a document's draft version, making it the live version.
  *
@@ -2263,7 +2530,7 @@ export const publishDocumentVersion = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Rollback Document Version
+ * Rollback document version
  *
  * Roll a document back to a previously-archived version.
  *
@@ -2287,7 +2554,7 @@ export const rollbackDocumentVersion = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Restore Document Version As Draft
+ * Restore document version as draft
  *
  * Start a new editable draft from a previously-archived version.
  *
@@ -2313,12 +2580,12 @@ export const restoreDocumentVersionAsDraft = <ThrowOnError extends boolean = fal
     });
 
 /**
- * List Knowledge Document Attachments
+ * List knowledge node attachments
  *
- * List a document's attachments, oldest first, with signed URLs.
+ * List a document's or skill's attachments, oldest first, with signed URLs.
  *
- * 400 if the node is a folder; 404 if the document does not exist in the
- * caller's organisation.
+ * 400 if the node is a folder; 404 if the document or skill does not exist in
+ * the caller's organisation.
  */
 export const listKnowledgeDocumentAttachments = <ThrowOnError extends boolean = false>(
     options: Options<KnowledgeBaseListKnowledgeDocumentAttachmentsData, ThrowOnError>,
@@ -2338,22 +2605,24 @@ export const listKnowledgeDocumentAttachments = <ThrowOnError extends boolean = 
     });
 
 /**
- * Upload Knowledge Document Attachment
+ * Upload knowledge node attachment
  *
- * Attach an image or file to a document.
+ * Attach an image or file to a document or skill.
  *
  * Upload as `multipart/form-data` with a single `file` field. The attachment
- * belongs to the document, not to a version, so uploading stages no draft and
- * changes nothing that is live. Reference it from the Markdown afterwards as
- * `attachment:<id>` and save the document; a reference to an attachment the
- * document does not have is rejected with 400.
+ * belongs to the node, not to a version, so uploading stages no draft and
+ * changes nothing that is live. Reference it afterwards as `attachment:<id>`
+ * from the document's Markdown or the skill's instructions and save; a
+ * reference to an attachment the node does not have is rejected with 400.
+ * Agents using a published skill can read the attachments its instructions
+ * reference.
  *
  * Accepted types: images (JPEG, PNG, GIF, WebP) plus PDF, Word, Excel and text
  * files. An image is decoded to check it is valid and is stored under the type
  * read from its bytes. 400 if the node is a folder or the image is corrupt;
- * 404 if the document does not exist in the caller's organisation; 413 if the
- * file exceeds the upload limit (10 MB, or 5 MB for an image); 415 for any
- * other type.
+ * 404 if the document or skill does not exist in the caller's organisation;
+ * 413 if the file exceeds the upload limit (10 MB, or 5 MB for an image); 415
+ * for any other type.
  */
 export const uploadKnowledgeDocumentAttachment = <ThrowOnError extends boolean = false>(
     options: Options<KnowledgeBaseUploadKnowledgeDocumentAttachmentData, ThrowOnError>,
@@ -2378,14 +2647,14 @@ export const uploadKnowledgeDocumentAttachment = <ThrowOnError extends boolean =
     });
 
 /**
- * Delete Knowledge Document Attachment
+ * Delete knowledge node attachment
  *
- * Delete an attachment that no version of the document references.
+ * Delete an attachment that no version of the document or skill references.
  *
  * Every version counts, archived ones included, because a rollback or restore
  * can bring any of them back. Published and archived versions never change,
- * so an attachment one of them references stays as long as the document
- * exists. 409 if a version references it; 404 if the document or attachment
+ * so an attachment one of them references stays as long as the node exists.
+ * 409 if a version references it; 404 if the document, skill or attachment
  * does not exist in the caller's organisation.
  */
 export const deleteKnowledgeDocumentAttachment = <ThrowOnError extends boolean = false>(
@@ -2406,7 +2675,7 @@ export const deleteKnowledgeDocumentAttachment = <ThrowOnError extends boolean =
     });
 
 /**
- * Get Knowledge Document Attachment Content
+ * Get knowledge node attachment content
  *
  * Serve an attachment's bytes, authorised by the signed token in its `url`.
  *
@@ -2414,9 +2683,9 @@ export const deleteKnowledgeDocumentAttachment = <ThrowOnError extends boolean =
  * are served inline; every other type is served as a download, so a browser
  * never renders an uploaded HTML or text file as a page. Attachments never
  * change, so the response carries an ETag and a matching `If-None-Match`
- * gets 304. 401 if the token is invalid or expired (fetch the document again
- * for a fresh URL); 404 if the token names a different attachment, or the
- * attachment or its document no longer exists.
+ * gets 304. 401 if the token is invalid or expired (fetch the document or
+ * skill again for a fresh URL); 404 if the token names a different
+ * attachment, or the attachment or its document or skill no longer exists.
  */
 export const getKnowledgeDocumentAttachmentContent = <ThrowOnError extends boolean = false>(
     options: Options<KnowledgeBaseGetKnowledgeDocumentAttachmentContentData, ThrowOnError>,
@@ -2432,7 +2701,268 @@ export const getKnowledgeDocumentAttachmentContent = <ThrowOnError extends boole
     >({ url: '/api/v1/knowledge-base/nodes/{node_id}/attachments/{attachment_id}/content', ...options });
 
 /**
- * List Reports
+ * List skills
+ *
+ * List the organisation's skills, wherever they sit in the tree.
+ *
+ * Each skill is described by its published version, or by its latest version
+ * when it has never been published; `draft_version_id` names unpublished
+ * changes waiting. Filters combine with AND: repeat `tag` to require several
+ * tags, `search` matches the name and description, and `published` narrows to
+ * skills that have (or have never had) a published version. Ordered by name.
+ */
+export const listSkills = <ThrowOnError extends boolean = false>(
+    options?: Options<KnowledgeBaseListSkillsData, ThrowOnError>,
+): RequestResult<KnowledgeBaseListSkillsResponses, KnowledgeBaseListSkillsErrors, ThrowOnError> =>
+    (options?.client ?? client).get<KnowledgeBaseListSkillsResponses, KnowledgeBaseListSkillsErrors, ThrowOnError>({
+        security: [{ scheme: 'bearer', type: 'http' }],
+        url: '/api/v1/knowledge-base/skills',
+        ...options,
+    });
+
+/**
+ * Get skill template
+ *
+ * Get the default content for a new skill's instructions.
+ *
+ * The same outline a skill created without `instructions` is pre-filled with,
+ * so an editor can show it before the skill exists. Read-only; the same for
+ * every organisation.
+ */
+export const getSkillTemplate = <ThrowOnError extends boolean = false>(
+    options?: Options<KnowledgeBaseGetSkillTemplateData, ThrowOnError>,
+): RequestResult<KnowledgeBaseGetSkillTemplateResponses, KnowledgeBaseGetSkillTemplateErrors, ThrowOnError> =>
+    (options?.client ?? client).get<KnowledgeBaseGetSkillTemplateResponses, KnowledgeBaseGetSkillTemplateErrors, ThrowOnError>({
+        security: [{ scheme: 'bearer', type: 'http' }],
+        url: '/api/v1/knowledge-base/skills/template',
+        ...options,
+    });
+
+/**
+ * Import skill
+ *
+ * Create a skill from an uploaded `.skill` file.
+ *
+ * The file is a zip of an Agent Skills folder: one top folder holding
+ * `SKILL.md` and the skill's other files, or those files at the zip's root.
+ * `SKILL.md` starts with YAML front matter: its `name` names the skill unless
+ * the `name` field overrides it, `description` becomes the description and
+ * `metadata.tags` (a comma-separated string or a list) the tags; other
+ * fields are ignored. The Markdown after the front matter becomes the
+ * instructions.
+ *
+ * Every other file becomes one of the skill's attachments, checked like an
+ * upload, and each Markdown link to one (`references/spec.pdf`,
+ * `./references/spec.pdf`) is rewritten to `attachment:<id>`. The skill's
+ * first version is an unpublished draft: read it with
+ * `GET /nodes/{node_id}/skill` and publish it once reviewed. `parent_id`
+ * must reference a live folder (root when omitted).
+ *
+ * 400 for a file that is not a readable package, a package holding a file
+ * that cannot be attached (the message names them), more files than the
+ * import limit (100 by default), a file compressed other than stored or
+ * deflate, an `attachment:<id>` link to a file the package does not hold, a
+ * name another skill already has, or an invalid name, tags, instructions,
+ * description or parent. 413 for a package over the import size limit
+ * unpacked (50 MB by default) or a file in it over the upload limit (10 MB
+ * by default, images 5 MB).
+ */
+export const importSkill = <ThrowOnError extends boolean = false>(
+    options: Options<KnowledgeBaseImportSkillData, ThrowOnError>,
+): RequestResult<KnowledgeBaseImportSkillResponses, KnowledgeBaseImportSkillErrors, ThrowOnError> =>
+    (options.client ?? client).post<KnowledgeBaseImportSkillResponses, KnowledgeBaseImportSkillErrors, ThrowOnError>({
+        ...formDataBodySerializer,
+        security: [{ scheme: 'bearer', type: 'http' }],
+        url: '/api/v1/knowledge-base/skills/import',
+        ...options,
+        headers: {
+            'Content-Type': null,
+            ...options.headers,
+        },
+    });
+
+/**
+ * Get skill
+ *
+ * Get a skill's content: its published version, or its latest version if it
+ * has never been published.
+ *
+ * `draft_version_id` names the open draft when unpublished changes are
+ * waiting. 400 if the node is not a skill; 404 if it does not exist in the
+ * caller's organisation.
+ */
+export const getSkill = <ThrowOnError extends boolean = false>(
+    options: Options<KnowledgeBaseGetSkillData, ThrowOnError>,
+): RequestResult<KnowledgeBaseGetSkillResponses, KnowledgeBaseGetSkillErrors, ThrowOnError> =>
+    (options.client ?? client).get<KnowledgeBaseGetSkillResponses, KnowledgeBaseGetSkillErrors, ThrowOnError>({
+        security: [{ scheme: 'bearer', type: 'http' }],
+        url: '/api/v1/knowledge-base/nodes/{node_id}/skill',
+        ...options,
+    });
+
+/**
+ * Update skill draft
+ *
+ * Replace the skill's draft content, creating a draft if there is none.
+ *
+ * The version agents are served never changes here: the edit is staged as a
+ * draft until it is published. Every `attachment:<id>` the instructions link
+ * must be a file attached to this skill: upload it to
+ * `/knowledge-base/nodes/{node_id}/attachments` first. Returns the skill
+ * showing the draft. 400 if the node is not a skill, a value is invalid or
+ * the instructions link an attachment the skill does not have; 404 if it
+ * does not exist in the caller's organisation.
+ */
+export const updateSkillDraft = <ThrowOnError extends boolean = false>(
+    options: Options<KnowledgeBaseUpdateSkillDraftData, ThrowOnError>,
+): RequestResult<KnowledgeBaseUpdateSkillDraftResponses, KnowledgeBaseUpdateSkillDraftErrors, ThrowOnError> =>
+    (options.client ?? client).put<KnowledgeBaseUpdateSkillDraftResponses, KnowledgeBaseUpdateSkillDraftErrors, ThrowOnError>({
+        security: [{ scheme: 'bearer', type: 'http' }],
+        url: '/api/v1/knowledge-base/nodes/{node_id}/skill',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers,
+        },
+    });
+
+/**
+ * Export skill
+ *
+ * Download a skill as a `.skill` file, to install it in an Agent Skills tool.
+ *
+ * Packs the version `GET /nodes/{node_id}/skill` shows: the published one, or
+ * the latest if the skill has never been published. The file is a zip of one
+ * folder named after the skill, holding `SKILL.md` (front matter with `name`,
+ * `description` and `metadata` with the tags and version number, then the
+ * instructions), with the images the instructions link under `assets/` and
+ * the other linked files under `references/`. Each `attachment:<id>` link is
+ * rewritten to the file's path in the folder; attachments the instructions
+ * do not link are left out. Read-only. 400 if the node is not a skill or the
+ * linked attachments are over the export size limit (50 MB by default); 404
+ * if it does not exist in the caller's organisation.
+ */
+export const exportSkill = <ThrowOnError extends boolean = false>(
+    options: Options<KnowledgeBaseExportSkillData, ThrowOnError>,
+): RequestResult<KnowledgeBaseExportSkillResponses, KnowledgeBaseExportSkillErrors, ThrowOnError> =>
+    (options.client ?? client).get<KnowledgeBaseExportSkillResponses, KnowledgeBaseExportSkillErrors, ThrowOnError>({
+        security: [{ scheme: 'bearer', type: 'http' }],
+        url: '/api/v1/knowledge-base/nodes/{node_id}/skill/export',
+        ...options,
+    });
+
+/**
+ * List skill versions
+ *
+ * List a skill's versions, newest first, and which one agents are served.
+ *
+ * Rows carry no instructions; fetch one version's full content with
+ * `GET /nodes/{node_id}/skill/versions/{version_id}`. 400 if the node is not a
+ * skill; 404 if it does not exist in the caller's organisation.
+ */
+export const listSkillVersions = <ThrowOnError extends boolean = false>(
+    options: Options<KnowledgeBaseListSkillVersionsData, ThrowOnError>,
+): RequestResult<KnowledgeBaseListSkillVersionsResponses, KnowledgeBaseListSkillVersionsErrors, ThrowOnError> =>
+    (options.client ?? client).get<KnowledgeBaseListSkillVersionsResponses, KnowledgeBaseListSkillVersionsErrors, ThrowOnError>({
+        security: [{ scheme: 'bearer', type: 'http' }],
+        url: '/api/v1/knowledge-base/nodes/{node_id}/skill/versions',
+        ...options,
+    });
+
+/**
+ * Discard skill draft
+ *
+ * Discard a skill's unpublished draft.
+ *
+ * 400 if the version is not a draft, or is the only version of a skill that
+ * was never published (delete the skill instead); 404 if the node or the
+ * version does not exist in the caller's organisation.
+ */
+export const discardSkillDraft = <ThrowOnError extends boolean = false>(
+    options: Options<KnowledgeBaseDiscardSkillDraftData, ThrowOnError>,
+): RequestResult<KnowledgeBaseDiscardSkillDraftResponses, KnowledgeBaseDiscardSkillDraftErrors, ThrowOnError> =>
+    (options.client ?? client).delete<KnowledgeBaseDiscardSkillDraftResponses, KnowledgeBaseDiscardSkillDraftErrors, ThrowOnError>({
+        security: [{ scheme: 'bearer', type: 'http' }],
+        url: '/api/v1/knowledge-base/nodes/{node_id}/skill/versions/{version_id}',
+        ...options,
+    });
+
+/**
+ * Get skill version
+ *
+ * Get one version of a skill with its full content.
+ *
+ * 400 if the node is not a skill; 404 if the node or the version does not
+ * exist in the caller's organisation.
+ */
+export const getSkillVersion = <ThrowOnError extends boolean = false>(
+    options: Options<KnowledgeBaseGetSkillVersionData, ThrowOnError>,
+): RequestResult<KnowledgeBaseGetSkillVersionResponses, KnowledgeBaseGetSkillVersionErrors, ThrowOnError> =>
+    (options.client ?? client).get<KnowledgeBaseGetSkillVersionResponses, KnowledgeBaseGetSkillVersionErrors, ThrowOnError>({
+        security: [{ scheme: 'bearer', type: 'http' }],
+        url: '/api/v1/knowledge-base/nodes/{node_id}/skill/versions/{version_id}',
+        ...options,
+    });
+
+/**
+ * Export skill version
+ *
+ * Download one version of a skill as a `.skill` file, drafts included.
+ *
+ * Packed the same way as `GET /nodes/{node_id}/skill/export`; a draft is
+ * packed as it is, so its description may still be empty. Read-only. 400 if
+ * the node is not a skill or the linked attachments are over the export size
+ * limit (50 MB by default); 404 if the node or the version does not exist in
+ * the caller's organisation.
+ */
+export const exportSkillVersion = <ThrowOnError extends boolean = false>(
+    options: Options<KnowledgeBaseExportSkillVersionData, ThrowOnError>,
+): RequestResult<KnowledgeBaseExportSkillVersionResponses, KnowledgeBaseExportSkillVersionErrors, ThrowOnError> =>
+    (options.client ?? client).get<KnowledgeBaseExportSkillVersionResponses, KnowledgeBaseExportSkillVersionErrors, ThrowOnError>({
+        security: [{ scheme: 'bearer', type: 'http' }],
+        url: '/api/v1/knowledge-base/nodes/{node_id}/skill/versions/{version_id}/export',
+        ...options,
+    });
+
+/**
+ * Publish skill version
+ *
+ * Publish a skill's draft: agents attached to the skill get it from now on.
+ *
+ * Takes effect immediately; the previously published version is archived.
+ * 400 if the version is not a draft or lacks a description or instructions;
+ * 404 if the node or the version does not exist in the caller's organisation.
+ */
+export const publishSkillVersion = <ThrowOnError extends boolean = false>(
+    options: Options<KnowledgeBasePublishSkillVersionData, ThrowOnError>,
+): RequestResult<KnowledgeBasePublishSkillVersionResponses, KnowledgeBasePublishSkillVersionErrors, ThrowOnError> =>
+    (options.client ?? client).post<KnowledgeBasePublishSkillVersionResponses, KnowledgeBasePublishSkillVersionErrors, ThrowOnError>({
+        security: [{ scheme: 'bearer', type: 'http' }],
+        url: '/api/v1/knowledge-base/nodes/{node_id}/skill/versions/{version_id}/publish',
+        ...options,
+    });
+
+/**
+ * Rollback skill version
+ *
+ * Serve a previously published version to agents again.
+ *
+ * Takes effect immediately; the current version is archived. An open draft is
+ * left as it is. Only the node's creator or an organisation admin can roll
+ * back (403 otherwise). 400 if the target is not an archived version; 404 if
+ * the node or the version does not exist in the caller's organisation.
+ */
+export const rollbackSkillVersion = <ThrowOnError extends boolean = false>(
+    options: Options<KnowledgeBaseRollbackSkillVersionData, ThrowOnError>,
+): RequestResult<KnowledgeBaseRollbackSkillVersionResponses, KnowledgeBaseRollbackSkillVersionErrors, ThrowOnError> =>
+    (options.client ?? client).post<KnowledgeBaseRollbackSkillVersionResponses, KnowledgeBaseRollbackSkillVersionErrors, ThrowOnError>({
+        security: [{ scheme: 'bearer', type: 'http' }],
+        url: '/api/v1/knowledge-base/nodes/{node_id}/skill/versions/{version_id}/rollback',
+        ...options,
+    });
+
+/**
+ * List reports
  *
  * List reports in the caller's organisation, optionally filtered.
  *
@@ -2450,7 +2980,7 @@ export const listReports = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Delete Report
+ * Delete report
  *
  * Delete a report by ID within the caller's organisation.
  */
@@ -2464,7 +2994,7 @@ export const deleteReport = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Get Report
+ * Get report
  *
  * Retrieve a report by ID within the caller's organisation.
  */
@@ -2478,7 +3008,7 @@ export const getReport = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Submit Report For Review
+ * Submit report for review
  *
  * Submit a report for review (DRAFT -> IN_REVIEW). A no-op if already IN_REVIEW.
  */
@@ -2492,7 +3022,7 @@ export const submitReportForReview = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Publish Report
+ * Publish report
  *
  * Publish a report (IN_REVIEW -> PUBLISHED). A no-op if already PUBLISHED.
  */
@@ -2506,7 +3036,7 @@ export const publishReport = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Unpublish Report
+ * Unpublish report
  *
  * Unpublish a report (PUBLISHED -> IN_REVIEW). A no-op if already IN_REVIEW.
  */
@@ -2520,7 +3050,7 @@ export const unpublishReport = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Return Report To Draft
+ * Return report to draft
  *
  * Return a report to draft (IN_REVIEW -> DRAFT, or PUBLISHED -> DRAFT).
  *
@@ -2536,7 +3066,7 @@ export const returnReportToDraft = <ThrowOnError extends boolean = false>(
     });
 
 /**
- * Update Action Item
+ * Update report action item
  *
  * Patch one action item's status, assignee, and/or due date.
  *
