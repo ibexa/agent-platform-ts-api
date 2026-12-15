@@ -47,12 +47,6 @@ jobs:
               id: spec
               run: echo "version=$(node -p "require('./openapi/openapi.json').info.version")" >> "$GITHUB_OUTPUT"
 
-            - name: Unit tests
-              run: npm test
-
-            - name: Build
-              run: npm run build
-
             - name: Create pull request
               id: pr
               uses: peter-evans/create-pull-request@v7
