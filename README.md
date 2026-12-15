@@ -3,7 +3,7 @@
 TypeScript client for the Ibexa Agentic Marketing Platform REST API.
 
 The client is generated with [`@hey-api/openapi-ts`](https://heyapi.dev/) from the
-[OpenAPI specification](https://api.ibexa.ai/api/v1/openapi.json). It includes only the operations tagged as `public`.
+[OpenAPI specification](https://api.ibexa.ai/api/v1/openapi.json). It includes all operations in the specification.
 
 ## Installation
 
@@ -103,7 +103,7 @@ The HTML report is available at `coverage/index.html`.
 ### Project structure
 
 - `openapi/openapi.json`: snapshot of the OpenAPI specification that the client is generated from.
-- `openapi-ts.config.ts`: `@hey-api/openapi-ts` configuration, including the `public` tag filter.
+- `openapi-ts.config.ts`: `@hey-api/openapi-ts` configuration, including optional `public` tag filtering.
 - `lib/client/`: generated client. Don't edit these files manually, regenerate them instead.
 - `lib/index.ts`: package entry point.
 
@@ -112,8 +112,7 @@ The HTML report is available at `coverage/index.html`.
 To regenerate the client from the latest specification, run the **Update API client** workflow from the
 [Actions](https://github.com/ibexa/agent-platform-ts-api/actions/workflows/update-client.yaml) tab.
 You can provide a different specification URL when you trigger it.
-The workflow fetches the specification, regenerates the client, fixes code style, runs the checks, and opens a pull request
-with the changes.
+The workflow fetches the specification, regenerates the client, fixes code style, and opens a pull request with the changes.
 
 To update the client locally, run:
 
@@ -122,6 +121,10 @@ npm run update                                  # Fetch the specification and re
 npm run openapi:fetch -- https://example.com/openapi.json   # Fetch the specification from a different URL
 npm run generate                                # Regenerate the client from openapi/openapi.json
 ```
+
+Generation includes all operations by default. Set `PUBLIC_ENDPOINTS_ONLY=true` to include only operations tagged as
+`public`; set it to `false` or leave it unset to include all operations. When testing a filtered client, set the same
+variable for `npm test`. The checked-in client and CI generation use the default unfiltered configuration.
 
 ### Publishing
 

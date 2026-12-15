@@ -50,13 +50,16 @@ describe('generated SDK', () => {
         expect(exported).not.toContain('loginLogin');
     });
 
-    it('does not expose operations without the public tag', () => {
+    it('includes non-public operations only when public-only filtering is disabled', () => {
         const exported = Object.keys(api);
         const publicNames = new Set(operationNames(isPublic));
         const internal = operationNames((operation) => !isPublic(operation)).filter((name) => !publicNames.has(name));
 
-        expect(internal.length).toBeGreaterThan(0);
-        expect(internal.filter((name) => exported.includes(name))).toEqual([]);
+        if (process.env.PUBLIC_ENDPOINTS_ONLY === 'true') {
+            expect(internal.filter((name) => exported.includes(name))).toEqual([]);
+        } else {
+            expect(internal.filter((name) => !exported.includes(name))).toEqual([]);
+        }
     });
 
     it('sends authenticated requests with path parameters', async () => {

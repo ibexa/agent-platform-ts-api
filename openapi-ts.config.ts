@@ -1,5 +1,10 @@
 import { defineConfig } from '@hey-api/openapi-ts';
 
+const publicEndpointsOnly = process.env.PUBLIC_ENDPOINTS_ONLY;
+if (publicEndpointsOnly !== undefined && publicEndpointsOnly !== 'true' && publicEndpointsOnly !== 'false') {
+    throw new Error('PUBLIC_ENDPOINTS_ONLY must be either "true" or "false"');
+}
+
 export default defineConfig({
     input: './openapi/openapi.json',
     output: {
@@ -10,13 +15,17 @@ export default defineConfig({
         },
         postProcess: ['prettier'],
     },
-    parser: {
-        filters: {
-            tags: {
-                include: ['public'],
-            },
-        },
-    },
+    ...(publicEndpointsOnly === 'true'
+        ? {
+              parser: {
+                  filters: {
+                      tags: {
+                          include: ['public'],
+                      },
+                  },
+              },
+          }
+        : {}),
     plugins: [
         '@hey-api/client-fetch',
         '@hey-api/typescript',

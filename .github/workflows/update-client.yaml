@@ -61,8 +61,6 @@ jobs:
                   body: |
                       Regenerated the API client with `@hey-api/openapi-ts` from `${{ inputs.spec-url }}` (specification version `${{ steps.spec.outputs.version }}`).
 
-                      Only operations tagged as `public` are included.
-
                       Triggered by @${{ github.actor }} via [workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}).
 
             - name: Summary
