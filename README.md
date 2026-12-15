@@ -112,7 +112,8 @@ The HTML report is available at `coverage/index.html`.
 To regenerate the client from the latest specification, run the **Update API client** workflow from the
 [Actions](https://github.com/ibexa/agent-platform-ts-api/actions/workflows/update-client.yaml) tab.
 You can provide a different specification URL when you trigger it.
-The workflow fetches the specification, regenerates the client, runs the checks, and opens a pull request with the changes.
+The workflow fetches the specification, regenerates the client, fixes code style, runs the checks, and opens a pull request
+with the changes.
 
 To update the client locally, run:
 

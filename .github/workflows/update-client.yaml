@@ -40,12 +40,12 @@ jobs:
             - name: Regenerate client
               run: npm run generate
 
+            - name: Fix code style
+              run: npm run cs:fix
+
             - name: Read specification version
               id: spec
               run: echo "version=$(node -p "require('./openapi/openapi.json').info.version")" >> "$GITHUB_OUTPUT"
-
-            - name: Code style check
-              run: npm run cs:check
 
             - name: Unit tests
               run: npm test
