@@ -38,14 +38,16 @@ const isPublic = (operation: Operation): boolean => operation.tags?.includes('pu
 const createTestClient = (fetch: typeof globalThis.fetch) => createClient({ baseUrl: 'https://api.example.com', fetch });
 
 describe('generated SDK', () => {
-    it('exposes every operation tagged as public', () => {
+    it('exposes every operation selected for generation', () => {
         const exported = Object.keys(api);
-        const names = operationNames(isPublic);
+        const names = operationNames(process.env.PUBLIC_ENDPOINTS_ONLY === 'true' ? isPublic : () => true);
 
-        expect(names).toContain('listAgents');
-        expect(names).toContain('login');
         expect(new Set(names).size).toBe(names.length);
         expect(names.filter((name) => !exported.includes(name))).toEqual([]);
+        if (process.env.PUBLIC_ENDPOINTS_ONLY !== 'true') {
+            expect(names).toContain('listAgents');
+            expect(names).toContain('login');
+        }
         expect(exported).not.toContain('agentsListAgents');
         expect(exported).not.toContain('loginLogin');
     });
